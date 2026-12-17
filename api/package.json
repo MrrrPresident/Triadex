@@ -1,0 +1,18 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "description": "API de Triadex : triage et dossier médical",
+  "main": "src/serveur.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file=.env src/serveur.js",
+    "start": "node --env-file=.env src/serveur.js"
+  },
+  "keywords": [],
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.27.0"
+  }
+}
