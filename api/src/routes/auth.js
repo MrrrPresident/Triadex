@@ -5,10 +5,6 @@ import jwt from 'jsonwebtoken';
 import { authentifier } from '../middleware/authentifier.js';
 
 const router = Router();
-// 1. lire courriel et motDePasse
-// 2. chercher l'utilisateur
-// 3. comparer le mot de passe
-// 4. répondre (jeton ou 401)
 
 router.post('/connexion', async (req, res) => {
     const { courriel, motDePasse } = req.body;
