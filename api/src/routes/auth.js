@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { pool } from '../db.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { authentifier } from '../middleware/authentifier.js';
 
 const router = Router();
 // 1. lire courriel et motDePasse
@@ -25,6 +26,10 @@ router.post('/connexion', async (req, res) => {
     const { id, nom, role } = utilisateur;
     const jeton = jwt.sign({ id, nom, role }, process.env.JWT_SECRET, { expiresIn: '8h' });
     res.json({ jeton, utilisateur: { id, nom, role } });
+});
+
+router.get('/moi', authentifier, (req, res) => {
+    res.json(req.utilisateur);
 });
 
 export default router;
