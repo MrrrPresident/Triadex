@@ -1,11 +1,13 @@
 import express from 'express';
 import servicesRouter from './routes/services.js';
+import authRouter from './routes/auth.js'
 
 const app = express();
 
 app.use(express.json());
 
 app.use('/api/services', servicesRouter);
+app.use('/api/auth', authRouter)
 
 app.use((req, res) => {
   res.status(404).json({ erreur: 'Ressource introuvable' });
