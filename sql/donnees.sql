@@ -45,12 +45,12 @@ INSERT INTO billets (id, patient_id, symptomes, cree_le) VALUES
 
 INSERT INTO flux (billet_id, ordre, service_id, numero, salle_id, ressource_id, priorite, statut, debut, fin) VALUES
   -- Ana : triée à l'urgence, puis envoyée au laboratoire, où elle attend
-  (1, 1, 1, '1U', 3,    1,    3,    'termine',    NOW() - INTERVAL 90 MINUTE, NOW() - INTERVAL 40 MINUTE),
-  (1, 2, 4, '1L', 4,    2,    3,    'en_attente', NOW() - INTERVAL 40 MINUTE, NULL),
+  (1, 1, 1, 'U1', 3,    1,    3,    'termine',    NOW() - INTERVAL 90 MINUTE, NOW() - INTERVAL 40 MINUTE),
+  (1, 2, 4, 'L1', 4,    2,    3,    'en_attente', NOW() - INTERVAL 40 MINUTE, NULL),
   -- Léo : trié priorité 2, en soins
-  (2, 1, 1, '2U', 1,    1,    2,    'en_cours',   NOW() - INTERVAL 60 MINUTE, NULL),
+  (2, 1, 1, 'U2', 1,    1,    2,    'en_cours',   NOW() - INTERVAL 60 MINUTE, NULL),
   -- Marc : pas encore trié
-  (3, 1, 1, '3U', NULL, NULL, NULL, 'en_attente', NOW() - INTERVAL 20 MINUTE, NULL);
+  (3, 1, 1, 'U3', NULL, NULL, NULL, 'en_attente', NOW() - INTERVAL 20 MINUTE, NULL);
 
 INSERT INTO tests (flux_id, type_test, statut, resultat) VALUES
   (1, 'Température',          'fini',    '39 °C'),
