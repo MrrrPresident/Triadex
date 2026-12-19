@@ -37,7 +37,7 @@ async function envoyer() {
         <p v-if="erreurs.serviceId">{{ erreurs.serviceId }}</p>
 
         <label for="symptomes">Symptômes</label>
-        <textarea id="symptomes" v-model="symptomes" placeholder="Veuillez précisez vos symptômes..."></textarea>
+        <textarea id="symptomes" v-model="symptomes" placeholder="Veuillez préciser vos symptômes..."></textarea>
         <p v-if="erreurs.symptomes">{{ erreurs.symptomes }}</p>
 
         <button>Prendre un billet</button>
