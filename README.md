@@ -1,2 +1,182 @@
 # Triadex
-Système de triage et de dossier médical pour les hôpitaux et les cliniques. Triage and medical record system for hospitals and clinics
+
+**Triadex est une application web de triage pour les hôpitaux et les cliniques : le patient prend un billet numéroté en ligne, et le personnel le trie, l'oriente et le suit d'un service à l'autre.**
+
+*English version below.*
+
+---
+
+## Fonctionnalités
+
+- **Billets numérotés par service.** Un patient connecté décrit ses symptômes et choisit un service ; il reçoit un numéro formé de la lettre du service et d'un compteur quotidien (`U1`, `U2`, `L1`…). Le compteur repart à 1 chaque jour.
+- **Numérotation sûre en cas d'accès simultanés.** La création du billet et de son premier passage se fait dans une transaction MySQL avec verrouillage (`SELECT … FOR UPDATE`) : deux patients qui prennent un billet au même instant ne reçoivent jamais le même numéro.
+- **Billets et passages.** Un billet peut passer par plusieurs services (Urgence, puis Laboratoire…) ; chaque passage a son propre numéro, sa salle, sa ressource et son statut (`en_attente`, `en_cours`, `termine`).
+- **File du personnel.** Le personnel consulte les billets ouverts avec leur passage en cours.
+- **Triage par la secrétaire.** Elle fixe la priorité (1 à 5), la salle (du même hôpital) et la ressource (du même service). Les règles sont validées côté serveur.
+- **Rôles des usagers.** Quatre rôles — `patient`, `secretaire`, `infirmier`, `docteur` — contrôlés par l'API à chaque requête.
+- **Erreurs cohérentes.** Toutes les erreurs suivent le même format JSON : `{ "erreur": "…" }`, ou `{ "erreurs": { "champ": "…" } }` pour une validation (422), affichées sous le bon champ dans l'interface.
+
+## Technologies
+
+| Couche | Outils |
+|---|---|
+| API REST | Node.js, **Express 5** (modules ES) |
+| Base de données | **MySQL** / MariaDB, `mysql2` (requêtes préparées, transactions) |
+| Authentification | **JWT** (`jsonwebtoken`, jeton *Bearer*), mots de passe hachés avec **bcrypt** (`bcryptjs`) |
+| Client | **Vue 3** (`<script setup>`), **Vue Router**, Vite ; appels HTTP avec `fetch` regroupés dans un seul module |
+
+## Routes de l'API
+
+Toutes les routes sont préfixées par `/api`. Les routes protégées attendent l'en-tête `Authorization: Bearer <jeton>`.
+
+| Méthode | Chemin | Accès | Description |
+|---|---|---|---|
+| `POST` | `/api/auth/connexion` | public | Connexion ; renvoie le jeton et l'utilisateur |
+| `GET` | `/api/auth/moi` | connecté | Utilisateur du jeton |
+| `GET` | `/api/services` | public | Liste des services |
+| `POST` | `/api/billets` | patient | Prendre un billet (renvoie le numéro) |
+| `GET` | `/api/billets` | personnel | Billets ouverts et leur passage en cours |
+| `GET` | `/api/salles` | personnel | Liste des salles |
+| `GET` | `/api/ressources?service=` | personnel | Ressources, filtrables par service |
+| `PUT` | `/api/flux/:id` | secrétaire | Triage d'un passage : priorité, salle, ressource |
+
+*Personnel = secrétaire, infirmier ou docteur.*
+
+Codes de réponse utilisés : `200`, `201`, `400` (JSON invalide), `401` (non connecté), `403` (rôle insuffisant), `404`, `422` (validation), `500`.
+
+## Structure
+
+```
+api/
+  src/
+    app.js            routes, 404 et gestion des erreurs
+    serveur.js        démarrage
+    db.js             pool de connexions MySQL
+    middleware/       authentifier (JWT), exigerRole (rôles)
+    regles/           numérotation des billets
+    routes/           auth, services, billets, flux, salles, ressources
+client/
+  src/
+    api.js            module unique pour les appels à l'API
+    router.js
+    views/            Accueil, Connexion, PrendreBillet, Introuvable
+sql/
+  schema.sql          création de la base (9 tables)
+  donnees.sql         données fictives de démonstration
+```
+
+## Installation
+
+**Prérequis :** Node.js 22.18+ ou 24.12+, MySQL ou MariaDB (par exemple avec XAMPP).
+
+1. **Créer la base de données**
+   ```bash
+   mysql -u root < sql/schema.sql
+   mysql -u root < sql/donnees.sql
+   ```
+2. **Configurer et lancer l'API**
+   ```bash
+   cd api
+   cp .env.example .env      # puis remplir JWT_SECRET (la commande est dans le fichier)
+   npm install
+   npm run dev               # http://localhost:3000
+   ```
+3. **Lancer le client** (dans un autre terminal)
+   ```bash
+   cd client
+   npm install
+   npm run dev               # http://localhost:5173
+   ```
+   Le serveur de Vite relaie les requêtes `/api` vers l'API.
+
+**Comptes de démonstration** (données fictives) : `patient1@triadex.test`, `secretaire@triadex.test`, `docteur@triadex.test`… — mot de passe : `<à compléter>`.
+
+## Captures d'écran
+
+<!-- Remplacer par de vraies captures -->
+| Prendre un billet | File du personnel | Triage |
+|---|---|---|
+| ![Prendre un billet](docs/prendre-billet.png) | ![File](docs/file.png) | ![Triage](docs/triage.png) |
+
+## En cours de développement
+
+Transitions des passages entre services, tests médicaux, dossier médical avec consentement du patient.
+
+---
+---
+
+# Triadex (English)
+
+**Triadex is a triage web application for hospitals and clinics: patients take a numbered ticket online, and staff triage, route and follow it from one department to the next.**
+
+## Features
+
+- **Tickets numbered per department.** A signed-in patient describes their symptoms and picks a department; they receive a number made of the department letter and a daily counter (`U1`, `U2`, `L1`…). The counter restarts at 1 every day.
+- **Concurrency-safe numbering.** The ticket and its first visit are created in a MySQL transaction with row locking (`SELECT … FOR UPDATE`): two patients taking a ticket at the same moment never get the same number.
+- **Tickets and visits.** A ticket can go through several departments (Emergency, then Laboratory…); each visit has its own number, room, assigned staff member and status (`en_attente`, `en_cours`, `termine`).
+- **Staff queue.** Staff see open tickets with their current visit.
+- **Triage by the secretary.** The secretary sets the priority (1 to 5), the room (same hospital) and the staff member (same department). Rules are validated server-side.
+- **User roles.** Four roles — `patient`, `secretaire` (secretary), `infirmier` (nurse), `docteur` (doctor) — enforced by the API on every request.
+- **Consistent errors.** Every error uses the same JSON format: `{ "erreur": "…" }`, or `{ "erreurs": { "field": "…" } }` for validation (422), shown under the matching field in the UI.
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| REST API | Node.js, **Express 5** (ES modules) |
+| Database | **MySQL** / MariaDB, `mysql2` (prepared statements, transactions) |
+| Authentication | **JWT** (`jsonwebtoken`, *Bearer* token), passwords hashed with **bcrypt** (`bcryptjs`) |
+| Client | **Vue 3** (`<script setup>`), **Vue Router**, Vite; HTTP calls with `fetch` in a single module |
+
+## API routes
+
+All routes are prefixed with `/api`. Protected routes expect the `Authorization: Bearer <token>` header.
+
+| Method | Path | Access | Description |
+|---|---|---|---|
+| `POST` | `/api/auth/connexion` | public | Sign in; returns the token and the user |
+| `GET` | `/api/auth/moi` | signed in | Current user |
+| `GET` | `/api/services` | public | List of departments |
+| `POST` | `/api/billets` | patient | Take a ticket (returns the number) |
+| `GET` | `/api/billets` | staff | Open tickets and their current visit |
+| `GET` | `/api/salles` | staff | List of rooms |
+| `GET` | `/api/ressources?service=` | staff | Staff members, filterable by department |
+| `PUT` | `/api/flux/:id` | secretary | Triage a visit: priority, room, staff member |
+
+*Staff = secretary, nurse or doctor.*
+
+Response codes used: `200`, `201`, `400` (invalid JSON), `401` (not signed in), `403` (insufficient role), `404`, `422` (validation), `500`.
+
+## Installation
+
+**Requirements:** Node.js 22.18+ or 24.12+, MySQL or MariaDB (e.g. with XAMPP).
+
+1. **Create the database**
+   ```bash
+   mysql -u root < sql/schema.sql
+   mysql -u root < sql/donnees.sql
+   ```
+2. **Configure and start the API**
+   ```bash
+   cd api
+   cp .env.example .env      # then fill in JWT_SECRET (the command is in the file)
+   npm install
+   npm run dev               # http://localhost:3000
+   ```
+3. **Start the client** (in another terminal)
+   ```bash
+   cd client
+   npm install
+   npm run dev               # http://localhost:5173
+   ```
+   The Vite dev server proxies `/api` requests to the API.
+
+**Demo accounts** (fictional data): `patient1@triadex.test`, `secretaire@triadex.test`, `docteur@triadex.test`… — password: `<to fill in>`.
+
+## Screenshots
+
+See the screenshots section above.
+
+## In progress
+
+Visit transitions between departments, medical tests, medical record with patient consent.
