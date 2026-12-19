@@ -3,6 +3,7 @@ import accueil from './views/Accueil.vue'
 import introuvable from './views/Introuvable.vue'
 import connexion from './views/Connexion.vue';
 import prendreBillet from './views/PrendreBillet.vue';
+import file from './views/File.vue';
 
 export default createRouter({
   history: createWebHistory(),
@@ -10,6 +11,7 @@ export default createRouter({
     { path: '/', component: accueil },
     { path: '/connexion', component: connexion },
     { path: '/prendre-billet', component: prendreBillet },
+    { path: '/file', component: file },
     { path: '/:pathMatch(.*)*', component: introuvable },
   ],
 });

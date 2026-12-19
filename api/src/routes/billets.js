@@ -51,7 +51,7 @@ router.post('/', authentifier, async (req, res) => {
 router.get('/', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
     const [billets] = await pool.query(
         `SELECT b.id, b.symptomes, b.cree_le, u.nom AS patient,
-            f.id AS flux_id, f.numero, s.nom AS service, f.statut AS etape,
+            f.id AS flux_id, f.numero, s.nom AS service, f.service_id, f.statut AS etape,
             f.priorite, f.salle_id, f.ressource_id
         FROM billets b
         JOIN utilisateurs u ON u.id = b.patient_id
