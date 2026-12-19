@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authentifier } from '../middleware/authentifier.js';
 import { pool } from '../db.js';
 import { genererNumero } from '../regles/numerotation.js';
+import { exigerRole } from '../middleware/exigerRole.js';
 
 const router = Router();
 
@@ -45,6 +46,21 @@ router.post('/', authentifier, async (req, res) => {
     } finally {
         conn.release();
     }
+});
+
+router.get('/', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
+    const [billets] = await pool.query(
+        `SELECT b.id, b.symptomes, b.cree_le, u.nom AS patient,
+            f.id AS flux_id, f.numero, s.nom AS service, f.statut AS etape,
+            f.priorite, f.salle_id, f.ressource_id
+        FROM billets b
+        JOIN utilisateurs u ON u.id = b.patient_id
+        JOIN flux f ON f.billet_id = b.id
+        AND f.ordre = (SELECT MAX(f2.ordre) FROM flux f2 WHERE f2.billet_id = b.id)
+        JOIN services s ON s.id = f.service_id
+        WHERE b.statut = 'ouvert'
+        ORDER BY b.cree_le`);
+    res.json(billets);
 });
 
 export default router;
