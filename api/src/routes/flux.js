@@ -3,6 +3,7 @@ import { pool } from '../db.js';
 import { authentifier } from '../middleware/authentifier.js';
 import { exigerRole } from '../middleware/exigerRole.js';
 import { transitionPermise } from '../regles/etats.js';
+import { estAssigne } from '../regles/ressource.js';
 
 const router = Router();
 
@@ -90,6 +91,27 @@ router.get('/:id/tests', authentifier, exigerRole('secretaire', 'infirmier', 'do
         FROM tests 
         WHERE flux_id = ?`, [flux.id]);
     res.json(tests);
+});
+
+router.post('/:id/tests', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
+    const flux = await estAssigne(req.params.id);
+    if (!flux) {
+        return res.status(404).json({ erreur: 'Passage introuvable' });
+    }
+    if (flux.utilisateur_id !== req.utilisateur.id) {
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage` });
+    }
+
+    const { typeTest } = req.body ?? {};
+    if (typeof typeTest !== 'string' || typeTest.trim() === '' || typeTest.length > 60) {
+        return res.status(422).json({ erreurs: { typeTest: 'Le type de test est obligatoire (60 caractères au maximum).' } });
+    }
+
+    const [resultat] = await pool.query(
+        `INSERT INTO tests (flux_id, type_test) VALUES (?, ?)`,
+        [flux.id, typeTest]);
+
+    res.status(201).json({ id: resultat.insertId, typeTest, statut: 'a_faire' });
 });
 
 export default router;
