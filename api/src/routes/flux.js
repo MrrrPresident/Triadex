@@ -114,4 +114,40 @@ router.post('/:id/tests', authentifier, exigerRole('secretaire', 'infirmier', 'd
     res.status(201).json({ id: resultat.insertId, typeTest, statut: 'a_faire' });
 });
 
+router.put('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
+    const flux = await estAssigne(req.params.id);
+    if (!flux) {
+        return res.status(404).json({ erreur: 'Passage introuvable' });
+    }
+    if (flux.utilisateur_id !== req.utilisateur.id) {
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage` });
+    }
+
+    const [[test]] = await pool.query(
+        `SELECT id FROM tests WHERE id = ? AND flux_id = ?`,
+        [req.params.testId, flux.id]);
+    if (!test) {
+        return res.status(404).json({ erreur: 'Test introuvable' });
+    }
+
+    const { statut, resultat = null } = req.body ?? {};
+    const erreurs = {};
+    if (!['a_faire', 'en_cours', 'fini'].includes(statut)) {
+        erreurs.statut = 'Le statut doit être a_faire, en_cours ou fini.';
+    }
+    if (resultat !== null && (typeof resultat !== 'string' || resultat.length > 255)) {
+        erreurs.resultat = 'Le résultat doit être un texte de 255 caractères au maximum.';
+    }
+    if (Object.keys(erreurs).length > 0) {
+        return res.status(422).json({ erreurs });
+    }
+
+    await pool.query(
+        `UPDATE tests SET statut = ?, resultat = ? WHERE id = ?`,
+        [statut, resultat, test.id]);
+
+    res.json({ id: test.id, statut, resultat });
+});
+
+
 export default router;
