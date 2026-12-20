@@ -34,12 +34,15 @@ router.post('/', authentifier, async (req, res) => {
             [req.utilisateur.id, symptomes.trim()]);
 
         const numero = await genererNumero(conn, service);
+
         await conn.query(
             'INSERT INTO flux (billet_id, ordre, service_id, numero) VALUES (?, 1, ?, ?)',
             [billet.insertId, service.id, numero]);
 
         await conn.commit();
+
         res.status(201).json({ id: billet.insertId, numero });
+
     } catch (err) {
         await conn.rollback();
         throw err;
@@ -61,6 +64,60 @@ router.get('/', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), 
         WHERE b.statut = 'ouvert'
         ORDER BY b.cree_le`);
     res.json(billets);
+});
+
+router.post('/:id/flux', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
+    const [[actuel]] = await pool.query(
+        `SELECT f.statut, f.ordre
+        FROM flux f
+        JOIN billets b ON b.id = f.billet_id
+        WHERE f.billet_id = ? AND b.statut = 'ouvert'
+        ORDER BY f.ordre DESC
+        LIMIT 1`, [req.params.id]);
+
+    if (!actuel) {
+        return res.status(404).json({ erreur: 'Billet introuvable' });
+    }
+
+    const { serviceId } = req.body ?? {};
+    const erreurs = {};
+    const [[service]] = await pool.query(
+        'SELECT id, code FROM services WHERE id = ?',
+        [serviceId]
+    );
+
+    if (!service) {
+        erreurs.serviceId = 'Service inconnu';
+    }
+
+    if (actuel.statut !== 'termine') {
+        erreurs.statut = 'Le passage en cours doit être terminé.'
+    }
+
+    if (Object.keys(erreurs).length > 0) {
+        return res.status(422).json({ erreurs });
+    }
+
+    const conn = await pool.getConnection();
+    try {
+        await conn.beginTransaction();
+
+        const numero = await genererNumero(conn, service);
+
+        const [passage] = await conn.query(
+            'INSERT INTO flux (billet_id, ordre, service_id, numero) VALUES (?, ?, ?, ?)',
+            [req.params.id, actuel.ordre + 1, service.id, numero]);
+
+        await conn.commit();
+
+        res.status(201).json({ id: passage.insertId, numero });
+
+    } catch (err) {
+        await conn.rollback();
+        throw err;
+    } finally {
+        conn.release();
+    }
 });
 
 export default router;
