@@ -11,7 +11,7 @@
 - **Billets numérotés par service.** Un patient connecté décrit ses symptômes et choisit un service ; il reçoit un numéro formé de la lettre du service et d'un compteur quotidien (`U1`, `U2`, `L1`…). Le compteur repart à 1 chaque jour.
 - **Numérotation sûre en cas d'accès simultanés.** La création du billet et de son premier passage se fait dans une transaction MySQL avec verrouillage (`SELECT … FOR UPDATE`) : deux patients qui prennent un billet au même instant ne reçoivent jamais le même numéro.
 - **Billets et passages.** Un billet peut passer par plusieurs services (Urgence, puis Laboratoire…) ; chaque passage a son propre numéro, sa salle, sa ressource et son statut (`en_attente`, `en_cours`, `termine`).
-- **File du personnel.** Le personnel consulte les billets ouverts avec leur passage en cours.
+- **File du personnel.** L'écran *File des billets* (`/file`) liste les billets ouverts avec leur passage en cours ; un clic sur « Trier » ouvre le formulaire de triage, avec seulement les ressources du service du billet. Selon l'étape du passage, le formulaire propose « Commencer », « Terminer » ou « Envoyer » vers un autre service.
 - **Triage par la secrétaire.** Elle fixe la priorité (1 à 5), la salle (du même hôpital) et la ressource (du même service). Les règles sont validées côté serveur.
 - **Rôles des usagers.** Quatre rôles — `patient`, `secretaire`, `infirmier`, `docteur` — contrôlés par l'API à chaque requête.
 - **Erreurs cohérentes.** Toutes les erreurs suivent le même format JSON : `{ "erreur": "…" }`, ou `{ "erreurs": { "champ": "…" } }` pour une validation (422), affichées sous le bon champ dans l'interface.
@@ -38,7 +38,9 @@ Toutes les routes sont préfixées par `/api`. Les routes protégées attendent 
 | `GET` | `/api/billets` | personnel | Billets ouverts et leur passage en cours |
 | `GET` | `/api/salles` | personnel | Liste des salles |
 | `GET` | `/api/ressources?service=` | personnel | Ressources, filtrables par service |
+| `POST` | `/api/billets/:id/flux` | personnel | Envoyer le billet dans un autre service : nouveau passage, nouveau numéro (le passage en cours doit être terminé) |
 | `PUT` | `/api/flux/:id` | secrétaire | Triage d'un passage : priorité, salle, ressource |
+| `PATCH` | `/api/flux/:id/statut` | personnel | Faire avancer un passage (`en_attente → en_cours → termine`, sans saut ni retour) |
 
 *Personnel = secrétaire, infirmier ou docteur.*
 
@@ -114,7 +116,7 @@ Transitions des passages entre services, tests médicaux, dossier médical avec 
 - **Tickets numbered per department.** A signed-in patient describes their symptoms and picks a department; they receive a number made of the department letter and a daily counter (`U1`, `U2`, `L1`…). The counter restarts at 1 every day.
 - **Concurrency-safe numbering.** The ticket and its first visit are created in a MySQL transaction with row locking (`SELECT … FOR UPDATE`): two patients taking a ticket at the same moment never get the same number.
 - **Tickets and visits.** A ticket can go through several departments (Emergency, then Laboratory…); each visit has its own number, room, assigned staff member and status (`en_attente`, `en_cours`, `termine`).
-- **Staff queue.** Staff see open tickets with their current visit.
+- **Staff queue.** The *File des billets* screen (`/file`) lists open tickets with their current visit; clicking "Trier" opens the triage form, offering only the resources of the ticket's service. Depending on the visit's step, the form offers "Commencer" (start), "Terminer" (finish) or "Envoyer" (send) to another service.
 - **Triage by the secretary.** The secretary sets the priority (1 to 5), the room (same hospital) and the staff member (same department). Rules are validated server-side.
 - **User roles.** Four roles — `patient`, `secretaire` (secretary), `infirmier` (nurse), `docteur` (doctor) — enforced by the API on every request.
 - **Consistent errors.** Every error uses the same JSON format: `{ "erreur": "…" }`, or `{ "erreurs": { "field": "…" } }` for validation (422), shown under the matching field in the UI.
@@ -141,7 +143,9 @@ All routes are prefixed with `/api`. Protected routes expect the `Authorization:
 | `GET` | `/api/billets` | staff | Open tickets and their current visit |
 | `GET` | `/api/salles` | staff | List of rooms |
 | `GET` | `/api/ressources?service=` | staff | Staff members, filterable by department |
+| `POST` | `/api/billets/:id/flux` | staff | Send the ticket to another service: new visit, new number (the current visit must be finished) |
 | `PUT` | `/api/flux/:id` | secretary | Triage a visit: priority, room, staff member |
+| `PATCH` | `/api/flux/:id/statut` | staff | Move a visit forward (`en_attente → en_cours → termine`, no skipping or going back) |
 
 *Staff = secretary, nurse or doctor.*
 
