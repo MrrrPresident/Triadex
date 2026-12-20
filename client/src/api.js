@@ -16,7 +16,7 @@ export async function api(methode, route, corps) {
         body: corps ? JSON.stringify(corps) : undefined,
     });
 
-    const donnees = await reponse.json();
+    const donnees = reponse.status === 204 ? null : await reponse.json();
     
     if (!reponse.ok) {
         const erreur = new Error(donnees.erreur ?? 'Erreur');
