@@ -123,6 +123,23 @@ async function modifierTest(t) {
     }
 }
 
+async function retirerTest(t) {
+    if (!confirm(`Retirer le test « ${t.type_test} » ?`)) {
+        return;
+    }
+    erreurs.value = {};
+    erreur.value = '';
+    message.value = '';
+    try {
+        await api('DELETE', `/flux/${choisi.value.flux_id}/tests/${t.id}`);
+        message.value = 'Test retiré.';
+        await chargerTests();
+    } catch (e) {
+        erreur.value = e.message;
+        await chargerTests();
+    }
+}
+
 async function envoyer() {
     erreurs.value = {};
     erreur.value = '';
@@ -218,6 +235,7 @@ async function envoyer() {
                 <th>Statut</th>
                 <th>Résultat</th>
                 <th></th>
+                <th></th>
             </tr>
             <tr v-for="t in tests" :key="t.id">
                 <td>{{ t.type_test }}</td>
@@ -230,6 +248,7 @@ async function envoyer() {
                 </td>
                 <td><input v-model="t.resultat"></td>
                 <td><button type="button" @click="modifierTest(t)">Enregistrer</button></td>
+                <td><button type="button" @click="retirerTest(t)">Supprimer</button></td>
             </tr>
         </table>
         <label for="typeTest">Test</label>
