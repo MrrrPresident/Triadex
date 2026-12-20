@@ -149,5 +149,23 @@ router.put('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infirmi
     res.json({ id: test.id, statut, resultat });
 });
 
+router.delete('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
+    const flux = await estAssigne(req.params.id);
+    if (!flux) {
+        return res.status(404).json({ erreur: 'Passage introuvable' });
+    }
+    if (flux.utilisateur_id !== req.utilisateur.id) {
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage` });
+    }
+
+    const [resultat] = await pool.query(
+        `DELETE FROM tests WHERE id = ? AND flux_id = ?`,
+        [req.params.testId, flux.id]);
+    if (resultat.affectedRows === 0) {
+        return res.status(404).json({ erreur: 'Test introuvable' });
+    }
+
+    res.status(204).end();
+});
 
 export default router;
