@@ -12,6 +12,13 @@ const ressourceId = ref('');
 const erreurs = ref({});
 const erreur = ref('');
 const message = ref('');
+const services = ref([]);
+const serviceEnvoi = ref('');
+const nomsEtapes = {
+    en_attente: 'En attente',
+    en_cours: 'En cours',
+    termine: 'Terminé',
+};
 
 async function charger() {
     billets.value = await api('GET', '/billets');
@@ -21,12 +28,16 @@ onMounted(async () => {
     try {
         await charger();
         salles.value = await api('GET', '/salles');
+        services.value = await api('GET', '/services');
     } catch (e) {
         erreur.value = e.message;
     }
 });
 
 async function choisir(billet) {
+    erreurs.value = {};
+    erreur.value = '';
+    message.value = '';
     choisi.value = billet;
     priorite.value = billet.priorite ?? '';
     salleId.value = billet.salle_id ?? '';
@@ -50,10 +61,48 @@ async function trier() {
         }
     }
 }
+
+async function changerStatut(statut) {
+    erreurs.value = {};
+    erreur.value = '';
+    message.value = '';
+    try {
+        await api('PATCH', `/flux/${choisi.value.flux_id}/statut`, { statut });
+        message.value = 'Statut enregistré.';
+        await charger();
+        choisi.value = null;
+    } catch (e) {
+        if (e.statut === 422) {
+            erreurs.value = e.donnees.erreurs;
+        } else {
+            erreur.value = e.message;
+        }
+    }
+}
+
+async function envoyer() {
+    erreurs.value = {};
+    erreur.value = '';
+    message.value = '';
+    try {
+        const reponse = await api('POST', `/billets/${choisi.value.id}/flux`, { serviceId: serviceEnvoi.value });
+        message.value = `Billet envoyé : nouveau numéro ${reponse.numero}.`;
+        await charger();
+        choisi.value = null;
+    } catch (e) {
+        if (e.statut === 422) {
+            erreurs.value = e.donnees.erreurs;
+        } else {
+            erreur.value = e.message;
+        }
+    }
+}
+
 </script>
 <template>
     <h1>File des billets</h1>
     <p v-if="erreur">{{ erreur }}</p>
+    <p v-if="message">{{ message }}</p>
 
     <table>
         <tr>
@@ -68,7 +117,7 @@ async function trier() {
             <td>{{ b.numero }}</td>
             <td>{{ b.patient }}</td>
             <td>{{ b.service }}</td>
-            <td>{{ b.etape }}</td>
+            <td>{{ nomsEtapes[b.etape] }}</td>
             <td>{{ b.priorite }}</td>
             <td><button @click="choisir(b)">Trier</button></td>
         </tr>
@@ -86,7 +135,9 @@ async function trier() {
 
         <label for="salleId">Salle</label>
         <select id="salleId" v-model="salleId">
-            <option v-for="s in salles" :key="s.id" :value="s.id">Pavillon {{ s.pavillon }}, Salle {{ s.numero }}</option>
+            <option v-for="s in salles" :key="s.id" :value="s.id">
+                Pavillon {{ s.pavillon }}, salle {{ s.numero }}
+            </option>
         </select>
 
         <p v-if="erreurs.salleId">{{ erreurs.salleId }}</p>
@@ -97,8 +148,24 @@ async function trier() {
         </select>
 
         <p v-if="erreurs.ressourceId">{{ erreurs.ressourceId }}</p>
-
         <button>Enregistrer</button>
-        <p v-if="message">{{ message }}</p>
+
+        <h3>Étape</h3>
+        <button v-if="choisi.etape === 'en_attente'" type="button" @click="changerStatut('en_cours')">Commencer</button>
+        <button v-if="choisi.etape === 'en_cours'" type="button" @click="changerStatut('termine')">Terminer</button>
+
+        <p v-if="erreurs.statut">{{ erreurs.statut }}</p>
+
+        <div v-if="choisi.etape === 'termine'">
+            <label for="serviceEnvoi">Envoyer au service</label>
+            <select id="serviceEnvoi" v-model="serviceEnvoi">
+                <option v-for="s in services" :key="s.id" :value="s.id">
+                    {{ s.nom }}
+                </option>
+            </select>
+            <button type="button" @click="envoyer()">Envoyer</button>
+
+            <p v-if="erreurs.serviceId">{{ erreurs.serviceId }}</p>
+        </div>
     </form>
 </template>
