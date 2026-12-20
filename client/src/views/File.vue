@@ -87,6 +87,42 @@ async function changerStatut(statut) {
     }
 }
 
+async function ajouterTest() {
+    erreurs.value = {};
+    erreur.value = '';
+    message.value = '';
+    try {
+        await api('POST', `/flux/${choisi.value.flux_id}/tests`, { typeTest: typeTest.value });
+        message.value = 'Test ajouté.';
+        typeTest.value = '';
+        await chargerTests();
+    } catch (e) {
+        if (e.statut === 422) {
+            erreurs.value = e.donnees.erreurs;
+        } else {
+            erreur.value = e.message;
+        }
+    }
+}
+
+async function modifierTest(t) {
+    erreurs.value = {};
+    erreur.value = '';
+    message.value = '';
+    try {
+        await api('PUT', `/flux/${choisi.value.flux_id}/tests/${t.id}`, { statut: t.statut, resultat: t.resultat || null });
+        message.value = 'Test enregistré.';
+        await chargerTests();
+    } catch (e) {
+        if (e.statut === 422) {
+            erreurs.value = e.donnees.erreurs;
+        } else {
+            erreur.value = e.message;
+            await chargerTests();
+        }
+    }
+}
+
 async function envoyer() {
     erreurs.value = {};
     erreur.value = '';
@@ -108,9 +144,6 @@ async function envoyer() {
 </script>
 <template>
     <h1>File des billets</h1>
-    <p v-if="erreur">{{ erreur }}</p>
-    <p v-if="message">{{ message }}</p>
-
     <table>
         <tr>
             <th>Numéro</th>
@@ -184,12 +217,27 @@ async function envoyer() {
                 <th>Test</th>
                 <th>Statut</th>
                 <th>Résultat</th>
+                <th></th>
             </tr>
             <tr v-for="t in tests" :key="t.id">
                 <td>{{ t.type_test }}</td>
-                <td>{{ t.statut }}</td>
-                <td>{{ t.resultat }}</td>
+                <td>
+                    <select v-model="t.statut">
+                        <option value="a_faire">À faire</option>
+                        <option value="en_cours">En cours</option>
+                        <option value="fini">Fini</option>
+                    </select>
+                </td>
+                <td><input v-model="t.resultat"></td>
+                <td><button type="button" @click="modifierTest(t)">Enregistrer</button></td>
             </tr>
         </table>
+        <label for="typeTest">Test</label>
+        <input id="typeTest" v-model="typeTest">
+        <button type="button" @click="ajouterTest()">Ajouter un test</button>
+        <p v-if="erreurs.typeTest">{{ erreurs.typeTest }}</p>
     </section>
+
+    <p v-if="erreur">{{ erreur }}</p>
+    <p v-if="message">{{ message }}</p>
 </template>
