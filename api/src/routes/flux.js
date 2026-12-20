@@ -76,4 +76,20 @@ router.patch('/:id/statut', authentifier, exigerRole('secretaire', 'infirmier', 
     res.json({ id: flux.id, statut });
 });
 
+router.get('/:id/tests', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
+    const [[flux]] = await pool.query(
+        `SELECT id
+        FROM flux
+        WHERE id = ?`, [req.params.id]);
+    if (!flux) {
+        return res.status(404).json({ erreur: 'Passage introuvable' });
+    }
+
+    const [tests] = await pool.query(
+        `SELECT id, type_test, statut, resultat, maj_le 
+        FROM tests 
+        WHERE flux_id = ?`, [flux.id]);
+    res.json(tests);
+});
+
 export default router;
