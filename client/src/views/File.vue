@@ -14,11 +14,17 @@ const erreur = ref('');
 const message = ref('');
 const services = ref([]);
 const serviceEnvoi = ref('');
+const tests = ref([]);
+const typeTest = ref('');
 const nomsEtapes = {
     en_attente: 'En attente',
     en_cours: 'En cours',
     termine: 'Terminé',
 };
+
+async function chargerTests() {
+    tests.value = await api('GET', `/flux/${choisi.value.flux_id}/tests`);
+}
 
 async function charger() {
     billets.value = await api('GET', '/billets');
@@ -43,6 +49,7 @@ async function choisir(billet) {
     salleId.value = billet.salle_id ?? '';
     ressourceId.value = billet.ressource_id ?? '';
     ressources.value = await api('GET', `/ressources?service=${billet.service_id}`);
+    await chargerTests();
 }
 
 async function trier() {
@@ -168,4 +175,21 @@ async function envoyer() {
             <p v-if="erreurs.serviceId">{{ erreurs.serviceId }}</p>
         </div>
     </form>
+
+    <section v-if="choisi">
+        <h2>Tests</h2>
+        <p v-if="tests.length === 0">Aucun test.</p>
+        <table v-else>
+            <tr>
+                <th>Test</th>
+                <th>Statut</th>
+                <th>Résultat</th>
+            </tr>
+            <tr v-for="t in tests" :key="t.id">
+                <td>{{ t.type_test }}</td>
+                <td>{{ t.statut }}</td>
+                <td>{{ t.resultat }}</td>
+            </tr>
+        </table>
+    </section>
 </template>
