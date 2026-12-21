@@ -133,7 +133,7 @@ router.put('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infirmi
     const { statut, resultat = null } = req.body ?? {};
     const erreurs = {};
     if (!['a_faire', 'en_cours', 'fini'].includes(statut)) {
-        erreurs.statut = 'Le statut doit être a_faire, en_cours ou fini.';
+        erreurs.statut = 'Le statut doit être À faire, En cours ou Fini.';
     }
     if (resultat !== null && (typeof resultat !== 'string' || resultat.length > 255)) {
         erreurs.resultat = 'Le résultat doit être un texte de 255 caractères au maximum.';
@@ -166,6 +166,28 @@ router.delete('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infi
     }
 
     res.status(204).end();
+});
+
+
+router.put('/:id/notes', authentifier, exigerRole('infirmier', 'docteur'), async (req, res) => {
+    const flux = await estAssigne(req.params.id);
+    if (!flux) {
+        return res.status(404).json({ erreur: 'Passage introuvable' });
+    }
+    if (flux.utilisateur_id !== req.utilisateur.id) {
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage` });
+    }
+
+    const { notes } = req.body ?? {};
+    if (typeof notes !== `string`) {
+        return res.status(422).json({ erreurs: { notes: `Les notes doivent être un texte` } });
+    }
+
+    await pool.query(
+        `UPDATE flux SET notes = ? WHERE id = ?`,
+        [notes, flux.id]);
+
+    res.json({ id: flux.id, notes });
 });
 
 export default router;
