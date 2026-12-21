@@ -120,4 +120,33 @@ router.post('/:id/flux', authentifier, exigerRole('secretaire', 'infirmier', 'do
     }
 });
 
+router.patch('/:id/fin', authentifier, exigerRole('docteur'), async (req, res) => {
+    const [[billet]] = await pool.query(
+        `SELECT b.id, b.statut, d.id AS dossier_id, d.consentement
+        FROM billets b
+        LEFT JOIN dossiers d ON d.patient_id = b.patient_id
+        WHERE b.id = ?`, [req.params.id]);
+
+    if (!billet) {
+        return res.status(404).json({ erreur: 'Billet introuvable' });
+    }
+    if (billet.statut !== 'ouvert') {
+        return res.status(422).json({ erreurs: { statut: `Le billet n'est pas ouvert.` } });
+    }
+
+    if (billet.consentement === 1) {
+        await pool.query(
+            `UPDATE billets SET statut = 'termine', dossier_id = ? WHERE id = ?`,
+            [billet.dossier_id, billet.id]);
+        return res.json({ id: billet.id, resultat: 'archive' });
+    }
+    if (billet.consentement === 0) {
+        await pool.query('DELETE FROM billets WHERE id = ?', [billet.id]);
+        return res.json({ id: billet.id, resultat: 'supprime' });
+    }
+
+    await pool.query(`UPDATE billets SET statut = 'termine' WHERE id = ?`, [billet.id]);
+    res.json({ id: billet.id, resultat: 'en_attente' });
+});
+
 export default router;
