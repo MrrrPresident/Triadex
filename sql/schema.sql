@@ -49,7 +49,7 @@ CREATE TABLE ressources (
 CREATE TABLE dossiers (
   id           INT AUTO_INCREMENT PRIMARY KEY,
   patient_id   INT     NOT NULL UNIQUE,
-  consentement BOOLEAN NOT NULL DEFAULT FALSE,
+  consentement BOOLEAN DEFAULT NULL,
   allergies    TEXT    NULL,
   FOREIGN KEY (patient_id) REFERENCES utilisateurs (id) ON DELETE CASCADE
 );

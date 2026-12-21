@@ -35,7 +35,7 @@ INSERT INTO ressources (id, utilisateur_id, service_id) VALUES
 INSERT INTO dossiers (patient_id, consentement, allergies) VALUES
   (5, TRUE,  'Pénicilline'),
   (6, FALSE, NULL),
-  (7, TRUE,  NULL);
+  (7, NULL,  NULL);
 
 -- Trois billets ouverts aujourd'hui, à différentes étapes
 INSERT INTO billets (id, patient_id, symptomes, cree_le) VALUES
