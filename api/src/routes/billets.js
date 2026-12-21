@@ -52,6 +52,20 @@ router.post('/', authentifier, async (req, res) => {
 });
 
 router.get('/', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
+    let filtres = '';
+    const valeurs = [];
+    if (req.query.service) {
+        filtres += `AND f.service_id = ? `;
+        valeurs.push(req.query.service);
+    }
+    if (req.query.etape) {
+        filtres += `AND f.statut = ? `;
+        valeurs.push(req.query.etape);
+    }
+    if (req.query.priorite) {
+        filtres += `AND f.priorite = ? `;
+        valeurs.push(req.query.priorite);
+    }
     const [billets] = await pool.query(
         `SELECT b.id, b.symptomes, b.cree_le, u.nom AS patient,
             f.id AS flux_id, f.numero, s.nom AS service, f.service_id, f.statut AS etape,
@@ -61,8 +75,8 @@ router.get('/', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), 
         JOIN flux f ON f.billet_id = b.id
         AND f.ordre = (SELECT MAX(f2.ordre) FROM flux f2 WHERE f2.billet_id = b.id)
         JOIN services s ON s.id = f.service_id
-        WHERE b.statut = 'ouvert'
-        ORDER BY b.cree_le`);
+        WHERE b.statut = 'ouvert' ${filtres}
+        ORDER BY b.cree_le`, valeurs);
     res.json(billets);
 });
 
