@@ -22,6 +22,11 @@ const nomsEtapes = {
     en_cours: 'En cours',
     termine: 'Terminé',
 };
+const messagesFin = {
+    archive: 'Billet terminé et archivé dans le dossier.',
+    en_attente: `Billet terminé. Le patient a 72 h pour accepter l'archivage.`,
+    refuse: 'Billet terminé. Il sera effacé dans 72 h.',
+};
 
 async function chargerTests() {
     tests.value = await api('GET', `/flux/${choisi.value.flux_id}/tests`);
@@ -95,6 +100,25 @@ async function changerStatut(statut) {
     try {
         await api('PATCH', `/flux/${choisi.value.flux_id}/statut`, { statut });
         message.value = 'Statut enregistré.';
+        await charger();
+        choisi.value = null;
+    } catch (e) {
+        if (e.statut === 422) {
+            erreurs.value = e.donnees.erreurs;
+        } else {
+            erreur.value = e.message;
+        }
+    }
+}
+
+async function terminerBillet() {
+    if (!confirm(`Terminer la visite de ${choisi.value.numero} ?`)) return;
+    erreurs.value = {};
+    erreur.value = '';
+    message.value = '';
+    try {
+        const reponse = await api('PATCH', `/billets/${choisi.value.id}/fin`);
+        message.value = messagesFin[reponse.resultat];
         await charger();
         choisi.value = null;
     } catch (e) {
@@ -229,6 +253,7 @@ async function envoyer() {
         <h3>Étape</h3>
         <button v-if="choisi.etape === 'en_attente'" type="button" @click="changerStatut('en_cours')">Commencer</button>
         <button v-if="choisi.etape === 'en_cours'" type="button" @click="changerStatut('termine')">Terminer</button>
+        <button type="button" @click="terminerBillet">Terminer la visite</button>
 
         <p v-if="erreurs.statut">{{ erreurs.statut }}</p>
 
