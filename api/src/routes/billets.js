@@ -21,8 +21,16 @@ router.post('/', authentifier, async (req, res) => {
         [serviceId]
     );
     if (!service) {
-        erreurs.serviceId = 'Service inconnu';
+        erreurs.serviceId = 'Service inconnu.';
     }
+
+    const [[dejaOuvert]] = await pool.query(
+        `SELECT id FROM billets WHERE patient_id = ? AND statut = 'ouvert'`,
+        [req.utilisateur.id]);
+    if (dejaOuvert) {
+        erreurs.billet = 'Vous avez déjà un billet ouvert.';
+    }
+
     if (Object.keys(erreurs).length > 0) {
         return res.status(422).json({ erreurs });
     }
@@ -92,7 +100,7 @@ router.post('/:id/flux', authentifier, exigerRole('secretaire', 'infirmier', 'do
         LIMIT 1`, [req.params.id]);
 
     if (!actuel) {
-        return res.status(404).json({ erreur: 'Billet introuvable' });
+        return res.status(404).json({ erreur: 'Billet introuvable.' });
     }
 
     const { serviceId } = req.body ?? {};
@@ -103,7 +111,7 @@ router.post('/:id/flux', authentifier, exigerRole('secretaire', 'infirmier', 'do
     );
 
     if (!service) {
-        erreurs.serviceId = 'Service inconnu';
+        erreurs.serviceId = 'Service inconnu.';
     }
 
     if (actuel.statut !== 'termine') {
@@ -144,7 +152,7 @@ router.patch('/:id/fin', authentifier, exigerRole('docteur'), async (req, res) =
         WHERE b.id = ?`, [req.params.id]);
 
     if (!billet) {
-        return res.status(404).json({ erreur: 'Billet introuvable' });
+        return res.status(404).json({ erreur: 'Billet introuvable.' });
     }
     if (billet.statut !== 'ouvert') {
         return res.status(422).json({ erreurs: { statut: `Le billet n'est pas ouvert.` } });
@@ -177,13 +185,13 @@ router.delete('/:id', authentifier, exigerRole('patient'), async (req, res) => {
         [req.params.id]);
 
     if (!billet) {
-        return res.status(404).json({ erreur: 'Le billet est introuvable' });
+        return res.status(404).json({ erreur: 'Le billet est introuvable.' });
     }
     if (billet.patient_id !== req.utilisateur.id) {
         return res.status(403).json({ erreur: `Ce billet n'est pas le vôtre.` });
     }
     if (billet.statut !== 'ouvert') {
-        return res.status(422).json({ erreurs: { statut: `Ce billet est déjà terminé ou annulé` } });
+        return res.status(422).json({ erreurs: { statut: `Ce billet est déjà terminé ou annulé.` } });
     }
 
     await pool.query(
@@ -201,13 +209,20 @@ router.patch('/:id/recuperer', authentifier, exigerRole('patient'), async (req, 
         [req.params.id]);
 
     if (!billet) {
-        return res.status(404).json({ erreur: 'Le billet est introuvable' });
+        return res.status(404).json({ erreur: 'Le billet est introuvable.' });
     }
     if (billet.patient_id !== req.utilisateur.id) {
         return res.status(403).json({ erreur: `Ce billet n'est pas le vôtre.` });
     }
     if (billet.statut !== 'annule') {
-        return res.status(422).json({ erreurs: { statut: `Ce billet est encore disponible` } });
+        return res.status(422).json({ erreurs: { statut: `Ce billet est encore disponible.` } });
+    }
+
+    const [[dejaOuvert]] = await pool.query(
+        `SELECT id FROM billets WHERE patient_id = ? AND statut = 'ouvert'`,
+        [req.utilisateur.id]);
+    if (dejaOuvert) {
+        return res.status(422).json({ erreurs: { billet: 'Vous avez déjà un billet en cours.' } });
     }
 
     await pool.query(

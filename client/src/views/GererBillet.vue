@@ -44,12 +44,17 @@ async function annuler() {
 }
 
 async function recuperer() {
+    erreurs.value = {};
     erreur.value = '';
     try {
         await api('PATCH', `/billets/${billetId.value}/recuperer`);
         annule.value = false;
     } catch (e) {
-        erreur.value = e.message;
+        if (e.statut === 422) {
+            erreurs.value = e.donnees.erreurs;
+        } else {
+            erreur.value = e.message;
+        }
     }
 }
 
@@ -65,6 +70,7 @@ async function recuperer() {
         <label for="symptomes">Symptômes</label>
         <textarea id="symptomes" v-model="symptomes" placeholder="Veuillez préciser vos symptômes..."></textarea>
         <p v-if="erreurs.symptomes">{{ erreurs.symptomes }}</p>
+        <p v-if="erreurs.billet">{{ erreurs.billet }}</p>
 
         <button>Prendre un billet</button>
         <p v-if="erreur">{{ erreur }}</p>
