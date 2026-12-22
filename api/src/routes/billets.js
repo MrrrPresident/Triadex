@@ -161,8 +161,8 @@ router.patch('/:id/fin', authentifier, exigerRole('docteur'), async (req, res) =
         return res.json({ id: billet.id, resultat: 'archive' });
     }
     if (billet.consentement === 0) {
-        await pool.query('DELETE FROM billets WHERE id = ?', [billet.id]);
-        return res.json({ id: billet.id, resultat: 'supprime' });
+        await pool.query(`UPDATE billets SET statut = 'termine' WHERE id = ?`, [billet.id]);
+        return res.json({ id: billet.id, resultat: 'refuse' });
     }
 
     await pool.query(`UPDATE billets SET statut = 'termine' WHERE id = ?`, [billet.id]);
