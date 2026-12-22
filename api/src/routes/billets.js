@@ -171,4 +171,26 @@ router.patch('/:id/fin', authentifier, exigerRole('docteur'), async (req, res) =
     res.json({ id: billet.id, resultat: 'en_attente' });
 });
 
+router.delete('/:id', authentifier, exigerRole('patient'), async (req, res) => {
+    const [[billet]] = await pool.query(
+        `SELECT id, patient_id, statut FROM billets WHERE id = ?`,
+        [req.params.id]);
+
+    if (!billet) {
+        return res.status(404).json({ erreur: 'Le billet est introuvable' });
+    }
+    if (billet.patient_id !== req.utilisateur.id) {
+        return res.status(403).json({ erreur: `Ce billet n'est pas le vôtre.` });
+    }
+    if (billet.statut !== 'ouvert') {
+        return res.status(422).json({ erreurs: { statut: `Ce billet est déjà terminé ou annulé` } });
+    }
+
+    await pool.query(
+        `UPDATE billets SET statut = 'annule', annule_le = NOW() WHERE id = ?`,
+        [billet.id]);
+
+    res.status(204).end();
+});
+
 export default router;
