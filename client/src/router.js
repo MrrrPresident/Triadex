@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import accueil from './views/Accueil.vue'
 import introuvable from './views/Introuvable.vue'
 import connexion from './views/Connexion.vue';
-import prendreBillet from './views/PrendreBillet.vue';
+import prendreBillet from './views/GererBillet.vue';
 import file from './views/File.vue';
 
 export default createRouter({

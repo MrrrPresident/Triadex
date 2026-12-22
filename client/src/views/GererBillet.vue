@@ -8,6 +8,8 @@ const symptomes = ref('');
 const numero = ref('');
 const erreurs = ref({});
 const erreur = ref('');
+const billetId = ref(null);
+const annule = ref(false);
 
 onMounted(async () => {
     services.value = await api('GET', '/services');
@@ -19,6 +21,8 @@ async function envoyer() {
     try {
         const reponse = await api('POST', '/billets', { symptomes: symptomes.value, serviceId: serviceId.value });
         numero.value = reponse.numero;
+        billetId.value = reponse.id;
+        annule.value = false;
     } catch (e) {
         if (e.statut === 422) {
             erreurs.value = e.donnees.erreurs;
@@ -27,6 +31,28 @@ async function envoyer() {
         }
     }
 }
+
+async function annuler() {
+    if (!confirm(`Annuler le billet ${numero.value} ?`)) return;
+    erreur.value = '';
+    try {
+        await api('DELETE', `/billets/${billetId.value}`);
+        annule.value = true;
+    } catch (e) {
+        erreur.value = e.message;
+    }
+}
+
+async function recuperer() {
+    erreur.value = '';
+    try {
+        await api('PATCH', `/billets/${billetId.value}/recuperer`);
+        annule.value = false;
+    } catch (e) {
+        erreur.value = e.message;
+    }
+}
+
 </script>
 <template>
     <form @submit.prevent="envoyer">
@@ -44,5 +70,14 @@ async function envoyer() {
         <p v-if="erreur">{{ erreur }}</p>
     </form>
 
-    <p v-if="numero">Votre numéro : <strong>{{ numero }}</strong></p>
+    <section v-if="numero">
+        <template v-if="!annule">
+            <p>Votre numéro : <strong>{{ numero }}</strong></p>
+            <button type="button" @click="annuler">Annuler mon billet</button>
+        </template>
+        <template v-else>
+            <p>Billet annulé. Vous avez 24 h pour le récupérer.</p>
+            <button type="button" @click="recuperer">Récupérer mon billet</button>
+        </template>
+    </section>
 </template>
