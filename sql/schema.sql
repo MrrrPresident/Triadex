@@ -62,6 +62,7 @@ CREATE TABLE billets (
   symptomes  TEXT NOT NULL,
   statut     ENUM('ouvert', 'termine', 'annule') NOT NULL DEFAULT 'ouvert',
   cree_le    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  annule_le  DATETIME NULL,
   FOREIGN KEY (patient_id) REFERENCES utilisateurs (id),
   FOREIGN KEY (dossier_id) REFERENCES dossiers (id) ON DELETE SET NULL
 );
