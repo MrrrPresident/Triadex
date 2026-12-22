@@ -3,6 +3,7 @@ import { authentifier } from '../middleware/authentifier.js';
 import { pool } from '../db.js';
 import { genererNumero } from '../regles/numerotation.js';
 import { exigerRole } from '../middleware/exigerRole.js';
+import { viderCorbeille } from '../regles/corbeille.js';
 
 const router = Router();
 
@@ -52,6 +53,7 @@ router.post('/', authentifier, async (req, res) => {
 });
 
 router.get('/', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
+    await viderCorbeille();
     let filtres = '';
     const valeurs = [];
     if (req.query.service) {
