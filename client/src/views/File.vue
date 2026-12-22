@@ -16,6 +16,7 @@ const services = ref([]);
 const serviceEnvoi = ref('');
 const tests = ref([]);
 const typeTest = ref('');
+const notes = ref('');
 const nomsEtapes = {
     en_attente: 'En attente',
     en_cours: 'En cours',
@@ -47,6 +48,7 @@ async function choisir(billet) {
     choisi.value = billet;
     priorite.value = billet.priorite ?? '';
     salleId.value = billet.salle_id ?? '';
+    notes.value = billet.notes ?? '';
     ressourceId.value = billet.ressource_id ?? '';
     ressources.value = await api('GET', `/ressources?service=${billet.service_id}`);
     await chargerTests();
@@ -59,6 +61,23 @@ async function trier() {
     try {
         await api('PUT', `/flux/${choisi.value.flux_id}`, { priorite: priorite.value, salleId: salleId.value, ressourceId: ressourceId.value });
         message.value = 'Triage enregistré.';
+        await charger();
+    } catch (e) {
+        if (e.statut === 422) {
+            erreurs.value = e.donnees.erreurs;
+        } else {
+            erreur.value = e.message;
+        }
+    }
+}
+
+async function enregistrerNotes() {
+    erreurs.value = {};
+    erreur.value = '';
+    message.value = '';
+    try {
+        await api('PUT', `/flux/${choisi.value.flux_id}/notes`, { notes: notes.value });
+        message.value = 'Note enregistrée.';
         await charger();
     } catch (e) {
         if (e.statut === 422) {
@@ -225,6 +244,14 @@ async function envoyer() {
             <p v-if="erreurs.serviceId">{{ erreurs.serviceId }}</p>
         </div>
     </form>
+
+    <section v-if="choisi">
+        <h2>Notes</h2>
+        <label for="notes">Note du passage</label>
+        <textarea id="notes" v-model="notes" placeholder="Une notes sur le/la patient(e)..."></textarea>
+        <p v-if="erreurs.notes">{{ erreurs.notes }}</p>
+        <button type="button" @click="enregistrerNotes">Enregistrer la note</button>
+    </section>
 
     <section v-if="choisi">
         <h2>Tests</h2>
