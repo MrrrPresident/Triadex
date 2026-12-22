@@ -12,6 +12,10 @@
 - **Numérotation sûre en cas d'accès simultanés.** La création du billet et de son premier passage se fait dans une transaction MySQL avec verrouillage (`SELECT … FOR UPDATE`) : deux patients qui prennent un billet au même instant ne reçoivent jamais le même numéro.
 - **Billets et passages.** Un billet peut passer par plusieurs services (Urgence, puis Laboratoire…) ; chaque passage a son propre numéro, sa salle, sa ressource et son statut (`en_attente`, `en_cours`, `termine`).
 - **File du personnel.** L'écran *File des billets* (`/file`) liste les billets ouverts avec leur passage en cours ; un clic sur « Trier » ouvre le formulaire de triage, avec seulement les ressources du service du billet. Selon l'étape du passage, le formulaire propose « Commencer », « Terminer » ou « Envoyer » vers un autre service.
+- **Note du passage.** Sous le triage, la section *Notes* affiche la note du passage en cours ; la ressource assignée (infirmier ou docteur) peut l'écrire, la modifier ou l'effacer, les autres reçoivent un refus (403).
+- **Fin de la visite.** Le bouton *Terminer la visite* (docteur, avec confirmation) termine le billet et son passage ; un message indique s'il est archivé dans le dossier, s'il attend l'accord du patient (72 h) ou s'il sera effacé dans 72 h.
+- **Filtres de la file.** Au-dessus de la file, deux listes déroulantes (*Service*, *Étape*) limitent les billets affichés ; « Tous » / « Toutes » retire le filtre.
+- **Annuler ou récupérer son billet.** Sur la page *Gérer mes billets*, juste après avoir pris un billet, le patient peut l'annuler (avec confirmation) ; il a ensuite 24 h pour le récupérer avec le bouton *Récupérer mon billet*. Limite : le billet n'est connu de l'écran que tant que la page reste ouverte.
 - **Tests médicaux du passage.** Sous le triage, la section *Tests* liste les tests du passage en cours. La ressource assignée au passage peut en ajouter, changer leur statut (`a_faire`, `en_cours`, `fini`), saisir le résultat et les retirer (avec confirmation) ; les autres membres du personnel les voient sans pouvoir les modifier (403).
 - **Triage par la secrétaire.** Elle fixe la priorité (1 à 5), la salle (du même hôpital) et la ressource (du même service). Les règles sont validées côté serveur.
 - **Rôles des usagers.** Quatre rôles — `patient`, `secretaire`, `infirmier`, `docteur` — contrôlés par l'API à chaque requête.
@@ -36,7 +40,7 @@ Toutes les routes sont préfixées par `/api`. Les routes protégées attendent 
 | `GET` | `/api/auth/moi` | connecté | Utilisateur du jeton |
 | `GET` | `/api/services` | public | Liste des services |
 | `POST` | `/api/billets` | patient | Prendre un billet (renvoie le numéro) |
-| `GET` | `/api/billets` | personnel | Billets ouverts et leur passage en cours |
+| `GET` | `/api/billets` | personnel | Billets ouverts et leur passage en cours ; filtres optionnels `?service=`, `?etape=`, `?priorite=` |
 | `GET` | `/api/salles` | personnel | Liste des salles |
 | `GET` | `/api/ressources?service=` | personnel | Ressources, filtrables par service |
 | `POST` | `/api/billets/:id/flux` | personnel | Envoyer le billet dans un autre service : nouveau passage, nouveau numéro (le passage en cours doit être terminé) |
@@ -46,6 +50,10 @@ Toutes les routes sont préfixées par `/api`. Les routes protégées attendent 
 | `POST` | `/api/flux/:id/tests` | ressource du passage | Ajouter un test médical (statut `a_faire`) |
 | `PUT` | `/api/flux/:id/tests/:testId` | ressource du passage | Changer le statut (`a_faire`, `en_cours`, `fini`) et le résultat d'un test |
 | `DELETE` | `/api/flux/:id/tests/:testId` | ressource du passage | Retirer un test (204) |
+| `PUT` | `/api/flux/:id/notes` | ressource du passage (infirmier ou docteur) | Écrire ou effacer la note du passage |
+| `PATCH` | `/api/billets/:id/fin` | docteur | Terminer un billet (et son passage en cours) : archivé au dossier si le patient a consenti ; sinon supprimé 72 h plus tard, sauf s'il accepte entre-temps |
+| `DELETE` | `/api/billets/:id` | patient (son billet) | Annuler son billet ouvert : il part à la corbeille, effacé après 24 h (204) |
+| `PATCH` | `/api/billets/:id/recuperer` | patient (son billet) | Récupérer un billet annulé dans les 24 h ; il revient dans la file avec son numéro |
 
 *Personnel = secrétaire, infirmier ou docteur.*
 
@@ -122,6 +130,10 @@ Notes du docteur, fin et archivage d'un billet, dossier médical avec consenteme
 - **Concurrency-safe numbering.** The ticket and its first visit are created in a MySQL transaction with row locking (`SELECT … FOR UPDATE`): two patients taking a ticket at the same moment never get the same number.
 - **Tickets and visits.** A ticket can go through several departments (Emergency, then Laboratory…); each visit has its own number, room, assigned staff member and status (`en_attente`, `en_cours`, `termine`).
 - **Staff queue.** The *File des billets* screen (`/file`) lists open tickets with their current visit; clicking "Trier" opens the triage form, offering only the resources of the ticket's service. Depending on the visit's step, the form offers "Commencer" (start), "Terminer" (finish) or "Envoyer" (send) to another service.
+- **Visit note.** Below the triage form, the *Notes* section shows the current visit's note; the assigned nurse or doctor can write, edit or clear it, others are refused (403).
+- **End of visit.** The *Terminer la visite* button (doctor, with confirmation) closes the ticket and its visit; a message says whether it was filed in the record, is waiting for the patient's consent (72 h) or will be erased in 72 h.
+- **Queue filters.** Above the queue, two dropdowns (*Service*, *Étape*) narrow the tickets shown; « Tous » / « Toutes » clears the filter.
+- **Cancel or recover a ticket.** On the *Gérer mes billets* page, right after taking a ticket, the patient can cancel it (with confirmation), then has 24 h to recover it with *Récupérer mon billet*. Limit: the screen only knows the ticket while the page stays open.
 - **Medical tests of a visit.** Below the triage form, the *Tests* section lists the current visit's tests. The staff member assigned to the visit can add them, change their status (`a_faire`, `en_cours`, `fini`), enter the result and remove them (with confirmation); other staff can see them but not change them (403).
 - **Triage by the secretary.** The secretary sets the priority (1 to 5), the room (same hospital) and the staff member (same department). Rules are validated server-side.
 - **User roles.** Four roles — `patient`, `secretaire` (secretary), `infirmier` (nurse), `docteur` (doctor) — enforced by the API on every request.
@@ -146,7 +158,7 @@ All routes are prefixed with `/api`. Protected routes expect the `Authorization:
 | `GET` | `/api/auth/moi` | signed in | Current user |
 | `GET` | `/api/services` | public | List of departments |
 | `POST` | `/api/billets` | patient | Take a ticket (returns the number) |
-| `GET` | `/api/billets` | staff | Open tickets and their current visit |
+| `GET` | `/api/billets` | staff | Open tickets and their current visit; optional filters `?service=`, `?etape=`, `?priorite=` |
 | `GET` | `/api/salles` | staff | List of rooms |
 | `GET` | `/api/ressources?service=` | staff | Staff members, filterable by department |
 | `POST` | `/api/billets/:id/flux` | staff | Send the ticket to another service: new visit, new number (the current visit must be finished) |
@@ -156,6 +168,10 @@ All routes are prefixed with `/api`. Protected routes expect the `Authorization:
 | `POST` | `/api/flux/:id/tests` | visit's assigned staff | Add a medical test (status `a_faire`) |
 | `PUT` | `/api/flux/:id/tests/:testId` | visit's assigned staff | Change a test's status (`a_faire`, `en_cours`, `fini`) and result |
 | `DELETE` | `/api/flux/:id/tests/:testId` | visit's assigned staff | Remove a test (204) |
+| `PUT` | `/api/flux/:id/notes` | visit's assigned staff (nurse or doctor) | Write or clear the visit's note |
+| `PATCH` | `/api/billets/:id/fin` | doctor | Close a ticket (and its current visit): filed in the patient's record if they consented; otherwise deleted 72 hours later unless they agree in the meantime |
+| `DELETE` | `/api/billets/:id` | patient (own ticket) | Cancel their open ticket: it goes to the trash and is erased after 24 hours (204) |
+| `PATCH` | `/api/billets/:id/recuperer` | patient (own ticket) | Restore a cancelled ticket within 24 hours; it returns to the queue with its number |
 
 *Staff = secretary, nurse or doctor.*
 
