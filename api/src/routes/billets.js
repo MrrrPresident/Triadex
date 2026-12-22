@@ -148,6 +148,12 @@ router.patch('/:id/fin', authentifier, exigerRole('docteur'), async (req, res) =
         return res.status(422).json({ erreurs: { statut: `Le billet n'est pas ouvert.` } });
     }
 
+    await pool.query(
+        `UPDATE flux
+        SET statut = 'termine', fin = NOW()
+        WHERE billet_id = ? AND fin IS NULL`,
+        [billet.id]);
+
     if (billet.consentement === 1) {
         await pool.query(
             `UPDATE billets SET statut = 'termine', dossier_id = ? WHERE id = ?`,
