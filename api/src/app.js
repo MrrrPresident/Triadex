@@ -5,6 +5,7 @@ import billetsRouter from './routes/billets.js';
 import sallesRouter from './routes/salles.js';
 import ressourcesRouter from './routes/ressources.js';
 import fluxRouter from './routes/flux.js';
+import patientsRouter from './routes/patients.js';
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use('/api/billets', billetsRouter);
 app.use('/api/salles', sallesRouter);
 app.use('/api/ressources', ressourcesRouter);
 app.use('/api/flux', fluxRouter);
+app.use('/api/patients', patientsRouter);
 
 app.use((req, res) => {
   res.status(404).json({ erreur: 'Ressource introuvable' });
