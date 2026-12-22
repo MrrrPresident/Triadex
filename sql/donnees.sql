@@ -9,7 +9,8 @@ INSERT INTO utilisateurs (id, courriel, mot_de_passe_hash, nom, role) VALUES
   (4, 'docteur@triadex.test',    @mdp, 'Dre Sophie Nguyen','docteur'),
   (5, 'patient1@triadex.test',   @mdp, 'Ana Tremblay',     'patient'),
   (6, 'patient2@triadex.test',   @mdp, 'Léo Gagnon',       'patient'),
-  (7, 'patient3@triadex.test',   @mdp, 'Marc Bouchard',    'patient');
+  (7, 'patient3@triadex.test',   @mdp, 'Marc Bouchard',    'patient'),
+  (8, 'patient4@triadex.test',   @mdp, 'Chloé Roy',        'patient');
 
 INSERT INTO hopitaux (id, nom) VALUES (1, 'Hôpital du Cégep');
 
@@ -35,7 +36,8 @@ INSERT INTO ressources (id, utilisateur_id, service_id) VALUES
 INSERT INTO dossiers (patient_id, consentement, allergies) VALUES
   (5, TRUE,  'Pénicilline'),
   (6, FALSE, NULL),
-  (7, NULL,  NULL);
+  (7, NULL,  NULL),
+  (8, NULL,  NULL);
 
 -- Trois billets ouverts aujourd'hui, à différentes étapes
 INSERT INTO billets (id, patient_id, symptomes, cree_le) VALUES
