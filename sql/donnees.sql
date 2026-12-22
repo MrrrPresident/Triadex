@@ -33,11 +33,11 @@ INSERT INTO ressources (id, utilisateur_id, service_id) VALUES
   (2, 3, 4),   -- Émilie, Laboratoire
   (3, 4, 1);   -- Dre Nguyen, Urgence
 
-INSERT INTO dossiers (patient_id, consentement, allergies) VALUES
-  (5, TRUE,  'Pénicilline'),
-  (6, FALSE, NULL),
-  (7, NULL,  NULL),
-  (8, NULL,  NULL);
+INSERT INTO dossiers (patient_id, numero, consentement, allergies, medicaments, antecedents) VALUES
+  (5, 'D-1001', TRUE,  'Pénicilline', 'Ventolin au besoin', 'Asthme léger'),
+  (6, NULL,     FALSE, NULL,          NULL,                 NULL),
+  (7, NULL,     NULL,  NULL,          NULL,                 NULL),
+  (8, NULL,     NULL,  NULL,          NULL,                 NULL);
 
 -- Trois billets ouverts aujourd'hui, à différentes étapes
 INSERT INTO billets (id, patient_id, symptomes, cree_le) VALUES

@@ -48,9 +48,12 @@ CREATE TABLE ressources (
 -- Un dossier par patient, fermé tant qu'il n'y consent pas
 CREATE TABLE dossiers (
   id           INT AUTO_INCREMENT PRIMARY KEY,
-  patient_id   INT     NOT NULL UNIQUE,
-  consentement BOOLEAN DEFAULT NULL,
-  allergies    TEXT    NULL,
+  patient_id   INT         NOT NULL UNIQUE,
+  numero       VARCHAR(20) NULL UNIQUE,
+  consentement BOOLEAN     DEFAULT NULL,
+  allergies    TEXT        NULL,
+  medicaments  TEXT        NULL,
+  antecedents  TEXT        NULL,
   FOREIGN KEY (patient_id) REFERENCES utilisateurs (id) ON DELETE CASCADE
 );
 
