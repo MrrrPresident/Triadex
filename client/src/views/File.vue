@@ -17,6 +17,8 @@ const serviceEnvoi = ref('');
 const tests = ref([]);
 const typeTest = ref('');
 const notes = ref('');
+const filtreService = ref('');
+const filtreEtape = ref('');
 const nomsEtapes = {
     en_attente: 'En attente',
     en_cours: 'En cours',
@@ -33,7 +35,14 @@ async function chargerTests() {
 }
 
 async function charger() {
-    billets.value = await api('GET', '/billets');
+    const params = new URLSearchParams();
+    if (filtreService.value) {
+        params.append('service', filtreService.value);
+    }
+    if (filtreEtape.value) {
+        params.append('etape', filtreEtape.value);
+    }
+    billets.value = await api('GET', `/billets?${params}`);
 }
 
 onMounted(async () => {
@@ -204,6 +213,17 @@ async function envoyer() {
 </script>
 <template>
     <h1>File des billets</h1>
+    <label for="filtreService">Service</label>
+    <select id="filtreService" v-model="filtreService" @change="charger">
+        <option value="">Tous</option>
+        <option v-for="s in services" :key="s.id" :value="s.id">{{ s.nom }}</option>
+    </select>
+
+    <label for="filtreEtape">Étape</label>
+    <select id="filtreEtape" v-model="filtreEtape" @change="charger">
+        <option value="">Toutes</option>
+        <option v-for="(nom, code) in nomsEtapes" :key="code" :value="code">{{ nom }}</option>
+    </select>
     <table>
         <tr>
             <th>Numéro</th>
