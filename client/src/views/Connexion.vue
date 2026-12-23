@@ -13,7 +13,6 @@ const nouveauNom = ref('');
 const nouveauCourriel = ref('');
 const nouveauMotDePasse = ref('');
 const erreurs = ref({});
-const message = ref('');
 
 async function inscrire() {
     erreurs.value = {};
