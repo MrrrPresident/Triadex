@@ -50,19 +50,19 @@ async function connecter() {
         <label for="motDePasse">Mot de passe</label>
         <input id="motDePasse" type="password" v-model="motDePasse" required>
         <button>Se connecter</button>
-        <p v-if="erreur">{{ erreur }}</p>
+        <p v-if="erreur" class="erreur">{{ erreur }}</p>
     </form>
     <form @submit.prevent="inscrire">
         <h2>Créer un compte</h2>
         <label for="nouveauNom">Nom</label>
         <input id="nouveauNom" v-model="nouveauNom" required>
-        <p v-if="erreurs.nom">{{ erreurs.nom }}</p>
+        <p v-if="erreurs.nom" class="erreur">{{ erreurs.nom }}</p>
         <label for="nouveauCourriel">Courriel</label>
         <input id="nouveauCourriel" v-model="nouveauCourriel" type="email" required>
-        <p v-if="erreurs.courriel">{{ erreurs.courriel }}</p>
+        <p v-if="erreurs.courriel" class="erreur">{{ erreurs.courriel }}</p>
         <label for="nouveauMotDePasse">Mot de passe</label>
         <input id="nouveauMotDePasse" v-model="nouveauMotDePasse" type="password" required>
-        <p v-if="erreurs.motDePasse">{{ erreurs.motDePasse }}</p>
+        <p v-if="erreurs.motDePasse" class="erreur">{{ erreurs.motDePasse }}</p>
         <button>Créer mon compte</button>
     </form>
 </template>

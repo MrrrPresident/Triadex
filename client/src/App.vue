@@ -5,8 +5,8 @@ import { utilisateur, deconnecter } from './session.js';
 const router = useRouter();
 
 function quitter() {
-    deconnecter();
-    router.push('/connexion');
+  deconnecter();
+  router.push('/connexion');
 }
 </script>
 
@@ -25,5 +25,7 @@ function quitter() {
       <button type="button" @click="quitter">Déconnexion</button>
     </template>
   </nav>
-  <RouterView />
+  <main>
+    <RouterView />
+  </main>
 </template>

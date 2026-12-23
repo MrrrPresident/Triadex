@@ -65,15 +65,15 @@ async function recuperer() {
         <select id="service" v-model="serviceId">
             <option v-for="s in services" :key="s.id" :value="s.id">{{ s.nom }}</option>
         </select>
-        <p v-if="erreurs.serviceId">{{ erreurs.serviceId }}</p>
+        <p v-if="erreurs.serviceId" class="erreur">{{ erreurs.serviceId }}</p>
 
         <label for="symptomes">Symptômes</label>
         <textarea id="symptomes" v-model="symptomes" placeholder="Veuillez préciser vos symptômes…"></textarea>
-        <p v-if="erreurs.symptomes">{{ erreurs.symptomes }}</p>
-        <p v-if="erreurs.billet">{{ erreurs.billet }}</p>
+        <p v-if="erreurs.symptomes" class="erreur">{{ erreurs.symptomes }}</p>
+        <p v-if="erreurs.billet" class="erreur">{{ erreurs.billet }}</p>
 
         <button>Prendre un billet</button>
-        <p v-if="erreur">{{ erreur }}</p>
+        <p v-if="erreur" class="erreur">{{ erreur }}</p>
     </form>
 
     <section v-if="numero">

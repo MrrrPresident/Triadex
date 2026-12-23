@@ -19,7 +19,7 @@ onMounted(async () => {
 
 <template>
     <RouterLink to="/file">← Retour à la file</RouterLink>
-    <p v-if="erreur">{{ erreur }}</p>
+    <p v-if="erreur" class="erreur">{{ erreur }}</p>
 
     <section v-if="dossier">
         <h1>Dossier n° {{ dossier.numero }}</h1>

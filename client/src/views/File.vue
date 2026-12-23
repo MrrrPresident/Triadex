@@ -261,7 +261,7 @@ async function envoyer() {
             <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
         </select>
 
-        <p v-if="erreurs.priorite">{{ erreurs.priorite }}</p>
+        <p v-if="erreurs.priorite" class="erreur">{{ erreurs.priorite }}</p>
 
         <label for="salleId">Salle</label>
         <select id="salleId" v-model="salleId">
@@ -270,14 +270,14 @@ async function envoyer() {
             </option>
         </select>
 
-        <p v-if="erreurs.salleId">{{ erreurs.salleId }}</p>
+        <p v-if="erreurs.salleId" class="erreur">{{ erreurs.salleId }}</p>
 
         <label for="ressourceId">Ressource</label>
         <select id="ressourceId" v-model="ressourceId">
             <option v-for="r in ressources" :key="r.id" :value="r.id">{{ r.nom }}</option>
         </select>
 
-        <p v-if="erreurs.ressourceId">{{ erreurs.ressourceId }}</p>
+        <p v-if="erreurs.ressourceId" class="erreur">{{ erreurs.ressourceId }}</p>
         <button>Enregistrer</button>
 
         <h3>Étape</h3>
@@ -285,7 +285,7 @@ async function envoyer() {
         <button v-if="choisi.etape === 'en_cours'" type="button" @click="changerStatut('termine')">Terminer</button>
         <button type="button" @click="terminerBillet">Terminer la visite</button>
 
-        <p v-if="erreurs.statut">{{ erreurs.statut }}</p>
+        <p v-if="erreurs.statut" class="erreur">{{ erreurs.statut }}</p>
 
         <div v-if="choisi.etape === 'termine'">
             <label for="serviceEnvoi">Envoyer au service</label>
@@ -296,7 +296,7 @@ async function envoyer() {
             </select>
             <button type="button" @click="envoyer()">Envoyer</button>
 
-            <p v-if="erreurs.serviceId">{{ erreurs.serviceId }}</p>
+            <p v-if="erreurs.serviceId" class="erreur">{{ erreurs.serviceId }}</p>
         </div>
     </form>
 
@@ -304,7 +304,7 @@ async function envoyer() {
         <h2>Notes</h2>
         <label for="notes">Note du passage</label>
         <textarea id="notes" v-model="notes" placeholder="Note sur le ou la patient(e)…"></textarea>
-        <p v-if="erreurs.notes">{{ erreurs.notes }}</p>
+        <p v-if="erreurs.notes" class="erreur">{{ erreurs.notes }}</p>
         <button type="button" @click="enregistrerNotes">Enregistrer la note</button>
     </section>
 
@@ -340,9 +340,9 @@ async function envoyer() {
         <label for="typeTest">Test</label>
         <input id="typeTest" v-model="typeTest">
         <button type="button" @click="ajouterTest()">Ajouter un test</button>
-        <p v-if="erreurs.typeTest">{{ erreurs.typeTest }}</p>
+        <p v-if="erreurs.typeTest" class="erreur">{{ erreurs.typeTest }}</p>
     </section>
 
-    <p v-if="erreur">{{ erreur }}</p>
-    <p v-if="message">{{ message }}</p>
+    <p v-if="erreur" class="erreur">{{ erreur }}</p>
+    <p v-if="message" class="message">{{ message }}</p>
 </template>

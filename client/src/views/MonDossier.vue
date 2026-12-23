@@ -47,7 +47,7 @@ async function enregistrer() {
 </script>
 
 <template>
-    <p v-if="erreur">{{ erreur }}</p>
+    <p v-if="erreur" class="erreur">{{ erreur }}</p>
 
     <section v-if="dossier && !dossier.consentement">
         <p>Votre dossier médical n'est pas encore lié à Triadex.</p>
@@ -56,7 +56,7 @@ async function enregistrer() {
         <form v-else @submit.prevent="enregistrer">
             <label for="numero">Numéro de dossier</label>
             <input id="numero" v-model="numero">
-            <p v-if="erreurs.numero">{{ erreurs.numero }}</p>
+            <p v-if="erreurs.numero" class="erreur">{{ erreurs.numero }}</p>
             <button>Lier</button>
         </form>
     </section>
@@ -75,7 +75,7 @@ async function enregistrer() {
             <textarea id="antecedents" v-model="antecedents"></textarea>
 
             <button>Enregistrer</button>
-            <p v-if="message">{{ message }}</p>
+            <p v-if="message" class="message">{{ message }}</p>
         </form>
 
         <h2>Mes visites archivées</h2>
