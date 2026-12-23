@@ -59,3 +59,48 @@ INSERT INTO tests (flux_id, type_test, statut, resultat) VALUES
   (1, 'Pression artérielle',  'fini',    '128/84'),
   (2, 'Analyse d''urine',     'a_faire', NULL),
   (3, 'Électrocardiogramme',  'en_cours', NULL);
+
+-- ===== Données de démo (ajoutées à la suite : les id 1 à 8 servent aux tests Bruno) =====
+
+INSERT INTO utilisateurs (id, courriel, mot_de_passe_hash, nom, role) VALUES
+  (9,  'patient5@triadex.test', @mdp, 'Samuel Lavoie',    'patient'),
+  (10, 'patient6@triadex.test', @mdp, 'Inès Moreau',      'patient'),
+  (11, 'patient7@triadex.test', @mdp, 'Thomas Pelletier', 'patient'),
+  (12, 'patient8@triadex.test', @mdp, 'Rosalie Bergeron', 'patient');
+
+-- Consentements variés pour la démo de « Voir le dossier »
+INSERT INTO dossiers (patient_id, numero, consentement, allergies, medicaments, antecedents) VALUES
+  (9,  'D-1002', TRUE,  'Arachides', NULL, 'Diabète de type 2'),
+  (10, NULL,     FALSE, NULL,        NULL, NULL),
+  (11, NULL,     NULL,  NULL,        NULL, NULL),
+  (12, NULL,     NULL,  NULL,        NULL, NULL);
+
+-- Billets ouverts : tous arrivés après Marc (20 min), sinon le test Bruno 3-Billets/12 n'a plus U3 en premier
+-- + 2 anciennes visites d'Ana, terminées et archivées dans son dossier (id 1)
+INSERT INTO billets (id, patient_id, dossier_id, symptomes, statut, cree_le) VALUES
+  (4, 9,  NULL, 'Étourdissements et grande fatigue depuis ce matin', 'ouvert',  NOW() - INTERVAL 18 MINUTE),
+  (5, 10, NULL, 'Entorse à la cheville en jouant au soccer',         'ouvert',  NOW() - INTERVAL 15 MINUTE),
+  (6, 11, NULL, 'Toux persistante et légère fièvre',                 'ouvert',  NOW() - INTERVAL 10 MINUTE),
+  (7, 12, NULL, 'Migraine intense et vision floue',                  'ouvert',  NOW() - INTERVAL 5 MINUTE),
+  (8, 5,  1,    'Crise d''asthme après un effort',                   'termine', NOW() - INTERVAL 1 MONTH),
+  (9, 5,  1,    'Otite, douleur à l''oreille droite',                'termine', NOW() - INTERVAL 6 MONTH);
+
+-- L'ordre des lignes donne les id : flux 5 = U4, 6 = L2, 7 = U5, 8 = U6, 9 = N1, 10 et 11 = Ana
+INSERT INTO flux (billet_id, ordre, service_id, numero, salle_id, ressource_id, priorite, statut, debut, fin) VALUES
+  -- 1. Urgence terminée, puis Laboratoire en cours avec Émilie
+  (4, 1, 1, 'U4', 1,    1,    3,    'termine',    NOW() - INTERVAL 18 MINUTE, NOW() - INTERVAL 8 MINUTE),
+  (4, 2, 4, 'L2', 4,    2,    3,    'en_cours',   NOW() - INTERVAL 8 MINUTE,  NULL),
+  -- 2. Urgence terminée, dernier passage : visible avec le filtre « Terminé »
+  (5, 1, 1, 'U5', 2,    3,    4,    'termine',    NOW() - INTERVAL 15 MINUTE, NOW() - INTERVAL 3 MINUTE),
+  -- 3. Urgence triée, pas encore commencée
+  (6, 1, 1, 'U6', 5,    1,    4,    'en_attente', NOW() - INTERVAL 10 MINUTE, NULL),
+  -- 5. Neurologie, pas encore triée
+  (7, 1, 2, 'N1', NULL, NULL, NULL, 'en_attente', NOW() - INTERVAL 5 MINUTE,  NULL),
+  -- 4. Anciennes visites d'Ana (autres jours : le numéro U1 n'entre pas en conflit)
+  (8, 1, 1, 'U1', 3,    3,    2,    'termine',    NOW() - INTERVAL 1 MONTH,   NOW() - INTERVAL 1 MONTH + INTERVAL 3 HOUR),
+  (9, 1, 1, 'U1', 1,    1,    4,    'termine',    NOW() - INTERVAL 6 MONTH,   NOW() - INTERVAL 6 MONTH + INTERVAL 2 HOUR);
+
+-- Tests du passage L2 (flux 6)
+INSERT INTO tests (flux_id, type_test, statut, resultat) VALUES
+  (6, 'Glycémie',          'fini',     '11,2 mmol/L'),
+  (6, 'Formule sanguine',  'en_cours', NULL);
