@@ -11,7 +11,7 @@
 - **Billets numérotés par service.** Un patient connecté décrit ses symptômes et choisit un service ; il reçoit un numéro formé de la lettre du service et d'un compteur quotidien (`U1`, `U2`, `L1`…). Le compteur repart à 1 chaque jour.
 - **Numérotation sûre en cas d'accès simultanés.** La création du billet et de son premier passage se fait dans une transaction MySQL avec verrouillage (`SELECT … FOR UPDATE`) : deux patients qui prennent un billet au même instant ne reçoivent jamais le même numéro.
 - **Billets et passages.** Un billet peut passer par plusieurs services (Urgence, puis Laboratoire…) ; chaque passage a son propre numéro, sa salle, sa ressource et son statut (`en_attente`, `en_cours`, `termine`).
-- **File du personnel.** L'écran *File des billets* (`/file`) liste les billets ouverts avec leur passage en cours ; un clic sur « Trier » ouvre le formulaire de triage, avec seulement les ressources du service du billet. Selon l'étape du passage, le formulaire propose « Commencer », « Terminer » ou « Envoyer » vers un autre service.
+- **File du personnel.** L'écran *File des billets* (`/file`) liste les billets ouverts par ordre d'arrivée (numéro, heure d'arrivée, patient, service, étape, priorité) ; un clic sur « Trier » ouvre le formulaire de triage, avec seulement les ressources du service du billet. Selon l'étape du passage, le formulaire propose « Commencer », « Terminer » ou « Envoyer » vers un autre service.
 - **Note du passage.** Sous le triage, la section *Notes* affiche la note du passage en cours ; la ressource assignée (infirmier ou docteur) peut l'écrire, la modifier ou l'effacer, les autres reçoivent un refus (403).
 - **Fin de la visite.** Le bouton *Terminer la visite* (docteur, avec confirmation) termine le billet et son passage ; un message indique s'il est archivé dans le dossier, s'il attend l'accord du patient (72 h) ou s'il sera effacé dans 72 h.
 - **Filtres de la file.** Au-dessus de la file, deux listes déroulantes (*Service*, *Étape*) limitent les billets affichés ; « Tous » / « Toutes » retire le filtre.
@@ -47,7 +47,7 @@ Toutes les routes sont préfixées par `/api`. Les routes protégées attendent 
 | `GET` | `/api/salles` | personnel | Liste des salles |
 | `GET` | `/api/ressources?service=` | personnel | Ressources, filtrables par service |
 | `POST` | `/api/billets/:id/flux` | personnel | Envoyer le billet dans un autre service : nouveau passage, nouveau numéro (le passage en cours doit être terminé) |
-| `PUT` | `/api/flux/:id` | secrétaire | Triage d'un passage : priorité, salle, ressource |
+| `PUT` | `/api/flux/:id` | secrétaire | Triage d'un passage : priorité, salle, ressource (refusé si le passage est terminé, 422) |
 | `PATCH` | `/api/flux/:id/statut` | personnel | Faire avancer un passage (`en_attente → en_cours → termine`, sans saut ni retour) |
 | `GET` | `/api/flux/:id/tests` | personnel | Lister les tests médicaux d'un passage |
 | `POST` | `/api/flux/:id/tests` | ressource du passage | Ajouter un test médical (statut `a_faire`) |
@@ -79,7 +79,7 @@ client/
   src/
     api.js            module unique pour les appels à l'API
     router.js
-    views/            Accueil, Connexion, PrendreBillet, File, Introuvable
+    views/            Accueil, Connexion, GererBillet, File, MonDossier, DossierPatient, Introuvable
 sql/
   schema.sql          création de la base (9 tables)
   donnees.sql         données fictives de démonstration
@@ -109,18 +109,11 @@ sql/
    ```
    Le serveur de Vite relaie les requêtes `/api` vers l'API.
 
-**Comptes de démonstration** (données fictives) : `patient1@triadex.test`, `secretaire@triadex.test`, `docteur@triadex.test`… — mot de passe : `<à compléter>`.
-
-## Captures d'écran
-
-<!-- Remplacer par de vraies captures -->
-| Prendre un billet | File du personnel | Triage |
-|---|---|---|
-| ![Prendre un billet](docs/prendre-billet.png) | ![File](docs/file.png) | ![Triage](docs/triage.png) |
+**Comptes de démonstration** (données fictives) : `patient1@triadex.test`, `secretaire@triadex.test`, `docteur@triadex.test`… — mot de passe : `Triage2026!`.
 
 ## En cours de développement
 
-Notes du docteur, fin et archivage d'un billet, dossier médical avec consentement du patient.
+Finition : messages d'erreur uniformes, vérification de chaque route et données de démonstration.
 
 ---
 ---
@@ -134,7 +127,7 @@ Notes du docteur, fin et archivage d'un billet, dossier médical avec consenteme
 - **Tickets numbered per department.** A signed-in patient describes their symptoms and picks a department; they receive a number made of the department letter and a daily counter (`U1`, `U2`, `L1`…). The counter restarts at 1 every day.
 - **Concurrency-safe numbering.** The ticket and its first visit are created in a MySQL transaction with row locking (`SELECT … FOR UPDATE`): two patients taking a ticket at the same moment never get the same number.
 - **Tickets and visits.** A ticket can go through several departments (Emergency, then Laboratory…); each visit has its own number, room, assigned staff member and status (`en_attente`, `en_cours`, `termine`).
-- **Staff queue.** The *File des billets* screen (`/file`) lists open tickets with their current visit; clicking "Trier" opens the triage form, offering only the resources of the ticket's service. Depending on the visit's step, the form offers "Commencer" (start), "Terminer" (finish) or "Envoyer" (send) to another service.
+- **Staff queue.** The *File des billets* screen (`/file`) lists open tickets in order of arrival (number, arrival time, patient, department, step, priority); clicking "Trier" opens the triage form, offering only the resources of the ticket's service. Depending on the visit's step, the form offers "Commencer" (start), "Terminer" (finish) or "Envoyer" (send) to another service.
 - **Visit note.** Below the triage form, the *Notes* section shows the current visit's note; the assigned nurse or doctor can write, edit or clear it, others are refused (403).
 - **End of visit.** The *Terminer la visite* button (doctor, with confirmation) closes the ticket and its visit; a message says whether it was filed in the record, is waiting for the patient's consent (72 h) or will be erased in 72 h.
 - **Queue filters.** Above the queue, two dropdowns (*Service*, *Étape*) narrow the tickets shown; « Tous » / « Toutes » clears the filter.
@@ -170,7 +163,7 @@ All routes are prefixed with `/api`. Protected routes expect the `Authorization:
 | `GET` | `/api/salles` | staff | List of rooms |
 | `GET` | `/api/ressources?service=` | staff | Staff members, filterable by department |
 | `POST` | `/api/billets/:id/flux` | staff | Send the ticket to another service: new visit, new number (the current visit must be finished) |
-| `PUT` | `/api/flux/:id` | secretary | Triage a visit: priority, room, staff member |
+| `PUT` | `/api/flux/:id` | secretary | Triage a visit: priority, room, staff member (refused if the visit is finished, 422) |
 | `PATCH` | `/api/flux/:id/statut` | staff | Move a visit forward (`en_attente → en_cours → termine`, no skipping or going back) |
 | `GET` | `/api/flux/:id/tests` | staff | List the medical tests of a visit |
 | `POST` | `/api/flux/:id/tests` | visit's assigned staff | Add a medical test (status `a_faire`) |
@@ -211,12 +204,8 @@ Response codes used: `200`, `201`, `204`, `400` (invalid JSON), `401` (not signe
    ```
    The Vite dev server proxies `/api` requests to the API.
 
-**Demo accounts** (fictional data): `patient1@triadex.test`, `secretaire@triadex.test`, `docteur@triadex.test`… — password: `<to fill in>`.
-
-## Screenshots
-
-See the screenshots section above.
+**Demo accounts** (fictional data): `patient1@triadex.test`, `secretaire@triadex.test`, `docteur@triadex.test`… — password: `Triage2026!`.
 
 ## In progress
 
-Doctor's notes, closing and archiving a ticket, medical record with patient consent.
+Finishing touches: consistent error messages, a check of every route, and demo data.
