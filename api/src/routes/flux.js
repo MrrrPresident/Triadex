@@ -14,7 +14,7 @@ router.put('/:id', authentifier, exigerRole('secretaire'), async (req, res) => {
         JOIN services s ON s.id = f.service_id
         WHERE f.id = ?`, [req.params.id]);
     if (!flux) {
-        return res.status(404).json({ erreur: 'Passage introuvable' });
+        return res.status(404).json({ erreur: 'Passage introuvable.' });
     }
 
     const { priorite, salleId, ressourceId } = req.body ?? {};
@@ -60,7 +60,7 @@ router.patch('/:id/statut', authentifier, exigerRole('secretaire', 'infirmier', 
         FROM flux
         WHERE id = ?`, [req.params.id]);
     if (!flux) {
-        return res.status(404).json({ erreur: 'Passage introuvable' });
+        return res.status(404).json({ erreur: 'Passage introuvable.' });
     }
 
     const { statut } = req.body ?? {};
@@ -83,7 +83,7 @@ router.get('/:id/tests', authentifier, exigerRole('secretaire', 'infirmier', 'do
         FROM flux
         WHERE id = ?`, [req.params.id]);
     if (!flux) {
-        return res.status(404).json({ erreur: 'Passage introuvable' });
+        return res.status(404).json({ erreur: 'Passage introuvable.' });
     }
 
     const [tests] = await pool.query(
@@ -96,10 +96,10 @@ router.get('/:id/tests', authentifier, exigerRole('secretaire', 'infirmier', 'do
 router.post('/:id/tests', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
     const flux = await estAssigne(req.params.id);
     if (!flux) {
-        return res.status(404).json({ erreur: 'Passage introuvable' });
+        return res.status(404).json({ erreur: 'Passage introuvable.' });
     }
     if (flux.utilisateur_id !== req.utilisateur.id) {
-        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage` });
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage.` });
     }
 
     const { typeTest } = req.body ?? {};
@@ -117,17 +117,17 @@ router.post('/:id/tests', authentifier, exigerRole('secretaire', 'infirmier', 'd
 router.put('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
     const flux = await estAssigne(req.params.id);
     if (!flux) {
-        return res.status(404).json({ erreur: 'Passage introuvable' });
+        return res.status(404).json({ erreur: 'Passage introuvable.' });
     }
     if (flux.utilisateur_id !== req.utilisateur.id) {
-        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage` });
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage.` });
     }
 
     const [[test]] = await pool.query(
         `SELECT id FROM tests WHERE id = ? AND flux_id = ?`,
         [req.params.testId, flux.id]);
     if (!test) {
-        return res.status(404).json({ erreur: 'Test introuvable' });
+        return res.status(404).json({ erreur: 'Test introuvable.' });
     }
 
     const { statut, resultat = null } = req.body ?? {};
@@ -152,17 +152,17 @@ router.put('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infirmi
 router.delete('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
     const flux = await estAssigne(req.params.id);
     if (!flux) {
-        return res.status(404).json({ erreur: 'Passage introuvable' });
+        return res.status(404).json({ erreur: 'Passage introuvable.' });
     }
     if (flux.utilisateur_id !== req.utilisateur.id) {
-        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage` });
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage.` });
     }
 
     const [resultat] = await pool.query(
         `DELETE FROM tests WHERE id = ? AND flux_id = ?`,
         [req.params.testId, flux.id]);
     if (resultat.affectedRows === 0) {
-        return res.status(404).json({ erreur: 'Test introuvable' });
+        return res.status(404).json({ erreur: 'Test introuvable.' });
     }
 
     res.status(204).end();
@@ -172,10 +172,10 @@ router.delete('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infi
 router.put('/:id/notes', authentifier, exigerRole('infirmier', 'docteur'), async (req, res) => {
     const flux = await estAssigne(req.params.id);
     if (!flux) {
-        return res.status(404).json({ erreur: 'Passage introuvable' });
+        return res.status(404).json({ erreur: 'Passage introuvable.' });
     }
     if (flux.utilisateur_id !== req.utilisateur.id) {
-        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage` });
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage.` });
     }
 
     const { notes } = req.body ?? {};

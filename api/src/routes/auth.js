@@ -16,7 +16,7 @@ router.post('/connexion', async (req, res) => {
     const correct = utilisateur && await bcrypt.compare(motDePasse, utilisateur.mot_de_passe_hash);
 
     if (!correct) {
-        return res.status(401).json({ erreur: 'Mot de passe ou courriel incorrect' });
+        return res.status(401).json({ erreur: 'Mot de passe ou courriel incorrect.' });
     }
 
     const { id, nom, role } = utilisateur;

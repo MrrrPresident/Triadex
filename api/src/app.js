@@ -20,15 +20,15 @@ app.use('/api/flux', fluxRouter);
 app.use('/api/patients', patientsRouter);
 
 app.use((req, res) => {
-  res.status(404).json({ erreur: 'Ressource introuvable' });
+  res.status(404).json({ erreur: 'Ressource introuvable.' });
 });
 
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
-    return res.status(400).json({ erreur: 'JSON invalide' });
+    return res.status(400).json({ erreur: 'JSON invalide.' });
   }
   console.error(err);
-  res.status(500).json({ erreur: 'Erreur du serveur' });
+  res.status(500).json({ erreur: 'Erreur du serveur.' });
 });
 
 export default app;

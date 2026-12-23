@@ -3,6 +3,6 @@ export function exigerRole(...roles) {
         if (roles.includes(req.utilisateur.role)) {
             return next();
         }
-        res.status(403).json({ erreur: `Vous n'avez pas les accès nécessaires` });
+        res.status(403).json({ erreur: `Vous n'avez pas les accès nécessaires.` });
     };
 }

@@ -9,6 +9,6 @@ export function authentifier(req, res, next) {
         req.utilisateur = { id, nom, role };
         next()
     } catch (error) {
-        res.status(401).set('WWW-Authenticate', 'Bearer').json({ erreur: 'Authentification nécessaire' });
+        res.status(401).set('WWW-Authenticate', 'Bearer').json({ erreur: 'Authentification nécessaire.' });
     }
 }
