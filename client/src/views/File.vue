@@ -228,6 +228,7 @@ async function envoyer() {
         <thead>
             <tr>
                 <th>Numéro</th>
+                <th>Arrivée</th>
                 <th>Patient</th>
                 <th>Service</th>
                 <th>Étape</th>
@@ -238,7 +239,8 @@ async function envoyer() {
         </thead>
         <tbody>
             <tr v-for="b in billets" :key="b.id">
-                <td>{{ b.numero }}</td>
+                <td>{{ b.numero }}</td> 
+                <td>{{ b.cree_le }}</td>
                 <td>{{ b.patient }}</td>
                 <td>{{ b.service }}</td>
                 <td>{{ nomsEtapes[b.etape] }}</td>
