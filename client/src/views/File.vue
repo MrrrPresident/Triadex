@@ -225,24 +225,30 @@ async function envoyer() {
         <option v-for="(nom, code) in nomsEtapes" :key="code" :value="code">{{ nom }}</option>
     </select>
     <table>
-        <tr>
-            <th>Numéro</th>
-            <th>Patient</th>
-            <th>Service</th>
-            <th>Étape</th>
-            <th>Priorité</th>
-            <th></th>
-            <th></th>
-        </tr>
-        <tr v-for="b in billets" :key="b.id">
-            <td>{{ b.numero }}</td>
-            <td>{{ b.patient }}</td>
-            <td>{{ b.service }}</td>
-            <td>{{ nomsEtapes[b.etape] }}</td>
-            <td>{{ b.priorite }}</td>
-            <td><button @click="choisir(b)">Trier</button></td>
-            <td><RouterLink :to="`/dossier-patient/${b.patient_id}`">Voir le dossier</RouterLink></td>
-        </tr>
+        <thead>
+            <tr>
+                <th>Numéro</th>
+                <th>Patient</th>
+                <th>Service</th>
+                <th>Étape</th>
+                <th>Priorité</th>
+                <th></th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="b in billets" :key="b.id">
+                <td>{{ b.numero }}</td>
+                <td>{{ b.patient }}</td>
+                <td>{{ b.service }}</td>
+                <td>{{ nomsEtapes[b.etape] }}</td>
+                <td>{{ b.priorite }}</td>
+                <td><button @click="choisir(b)">Trier</button></td>
+                <td>
+                    <RouterLink :to="`/dossier-patient/${b.patient_id}`">Voir le dossier</RouterLink>
+                </td>
+            </tr>
+        </tbody>
     </table>
 
     <form v-if="choisi" @submit.prevent="trier">
@@ -304,26 +310,30 @@ async function envoyer() {
         <h2>Tests</h2>
         <p v-if="tests.length === 0">Aucun test.</p>
         <table v-else>
-            <tr>
-                <th>Test</th>
-                <th>Statut</th>
-                <th>Résultat</th>
-                <th></th>
-                <th></th>
-            </tr>
-            <tr v-for="t in tests" :key="t.id">
-                <td>{{ t.type_test }}</td>
-                <td>
-                    <select v-model="t.statut">
-                        <option value="a_faire">À faire</option>
-                        <option value="en_cours">En cours</option>
-                        <option value="fini">Fini</option>
-                    </select>
-                </td>
-                <td><input v-model="t.resultat"></td>
-                <td><button type="button" @click="modifierTest(t)">Enregistrer</button></td>
-                <td><button type="button" @click="retirerTest(t)">Supprimer</button></td>
-            </tr>
+            <thead>
+                <tr>
+                    <th>Test</th>
+                    <th>Statut</th>
+                    <th>Résultat</th>
+                    <th></th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="t in tests" :key="t.id">
+                    <td>{{ t.type_test }}</td>
+                    <td>
+                        <select v-model="t.statut">
+                            <option value="a_faire">À faire</option>
+                            <option value="en_cours">En cours</option>
+                            <option value="fini">Fini</option>
+                        </select>
+                    </td>
+                    <td><input v-model="t.resultat"></td>
+                    <td><button type="button" @click="modifierTest(t)">Enregistrer</button></td>
+                    <td><button type="button" @click="retirerTest(t)">Supprimer</button></td>
+                </tr>
+            </tbody>
         </table>
         <label for="typeTest">Test</label>
         <input id="typeTest" v-model="typeTest">
