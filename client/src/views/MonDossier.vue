@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { api } from '../api.js';
+import ListeVisites from '../components/ListeVisites.vue';
 
 const utilisateur = JSON.parse(localStorage.getItem('utilisateur'));
 const dossier = ref(null);
@@ -78,9 +79,6 @@ async function enregistrer() {
         </form>
 
         <h2>Mes visites archivées</h2>
-        <p v-if="dossier.billets.length === 0">Aucune visite archivée.</p>
-        <ul>
-            <li v-for="b in dossier.billets" :key="b.id">{{ b.cree_le }} — {{ b.symptomes }}</li>
-        </ul>
+        <ListeVisites :billets="dossier.billets" />
     </section>
 </template>

@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '../api.js';
+import ListeVisites from '../components/ListeVisites.vue';
 
 const route = useRoute();
 const dossier = ref(null);
@@ -27,9 +28,6 @@ onMounted(async () => {
         <p><strong>Antécédents :</strong> {{ dossier.antecedents || `Aucune information` }}</p>
 
         <h2>Visites archivées</h2>
-        <p v-if="dossier.billets.length === 0">Aucune visite archivée.</p>
-        <ul>
-            <li v-for="b in dossier.billets" :key="b.id">{{ b.cree_le }} — {{ b.symptomes }}</li>
-        </ul>
+        <ListeVisites :billets="dossier.billets" />
     </section>
 </template>
