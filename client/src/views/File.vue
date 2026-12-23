@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { api } from '../api.js';
+import { utilisateur } from '../session.js';
 
 const billets = ref([]);
 const salles = ref([]);
@@ -267,34 +268,36 @@ async function envoyer() {
     <form v-if="choisi" @submit.prevent="trier">
         <h2>Triage de {{ choisi.numero }}</h2>
 
-        <label for="priorite">Priorité</label>
-        <select id="priorite" v-model="priorite">
-            <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
-        </select>
+        <template v-if="utilisateur.role === 'secretaire'">
+            <label for="priorite">Priorité</label>
+            <select id="priorite" v-model="priorite">
+                <option v-for="n in 5" :key="n" :value="n">{{ n }}</option>
+            </select>
 
-        <p v-if="erreurs.priorite" class="erreur">{{ erreurs.priorite }}</p>
+            <p v-if="erreurs.priorite" class="erreur">{{ erreurs.priorite }}</p>
 
-        <label for="salleId">Salle</label>
-        <select id="salleId" v-model="salleId">
-            <option v-for="s in salles" :key="s.id" :value="s.id">
-                Pavillon {{ s.pavillon }}, salle {{ s.numero }}
-            </option>
-        </select>
+            <label for="salleId">Salle</label>
+            <select id="salleId" v-model="salleId">
+                <option v-for="s in salles" :key="s.id" :value="s.id">
+                    Pavillon {{ s.pavillon }}, salle {{ s.numero }}
+                </option>
+            </select>
 
-        <p v-if="erreurs.salleId" class="erreur">{{ erreurs.salleId }}</p>
+            <p v-if="erreurs.salleId" class="erreur">{{ erreurs.salleId }}</p>
 
-        <label for="ressourceId">Ressource</label>
-        <select id="ressourceId" v-model="ressourceId">
-            <option v-for="r in ressources" :key="r.id" :value="r.id">{{ r.nom }}</option>
-        </select>
+            <label for="ressourceId">Ressource</label>
+            <select id="ressourceId" v-model="ressourceId">
+                <option v-for="r in ressources" :key="r.id" :value="r.id">{{ r.nom }}</option>
+            </select>
 
-        <p v-if="erreurs.ressourceId" class="erreur">{{ erreurs.ressourceId }}</p>
-        <button>Enregistrer</button>
+            <p v-if="erreurs.ressourceId" class="erreur">{{ erreurs.ressourceId }}</p>
+            <button>Enregistrer</button>
+        </template>
 
         <h3>Étape</h3>
         <button v-if="choisi.etape === 'en_attente'" type="button" @click="changerStatut('en_cours')">Commencer</button>
         <button v-if="choisi.etape === 'en_cours'" type="button" @click="changerStatut('termine')">Terminer</button>
-        <button type="button" @click="terminerBillet">Terminer la visite</button>
+        <button v-if="utilisateur.role === 'docteur'" type="button" @click="terminerBillet">Terminer la visite</button>
 
         <p v-if="erreurs.statut" class="erreur">{{ erreurs.statut }}</p>
 
@@ -311,7 +314,10 @@ async function envoyer() {
         </div>
     </form>
 
-    <section v-if="choisi">
+    <p v-if="erreur" class="erreur">{{ erreur }}</p>
+    <p v-if="message" class="message">{{ message }}</p>
+
+    <section v-if="choisi && ['infirmier', 'docteur'].includes(utilisateur.role)">
         <h2>Notes</h2>
         <label for="notes">Note du passage</label>
         <textarea id="notes" v-model="notes" placeholder="Note sur le ou la patient(e)…"></textarea>
@@ -353,7 +359,4 @@ async function envoyer() {
         <button type="button" @click="ajouterTest()">Ajouter un test</button>
         <p v-if="erreurs.typeTest" class="erreur">{{ erreurs.typeTest }}</p>
     </section>
-
-    <p v-if="erreur" class="erreur">{{ erreur }}</p>
-    <p v-if="message" class="message">{{ message }}</p>
 </template>
