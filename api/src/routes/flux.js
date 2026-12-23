@@ -9,12 +9,16 @@ const router = Router();
 
 router.put('/:id', authentifier, exigerRole('secretaire'), async (req, res) => {
     const [[flux]] = await pool.query(
-        `SELECT f.id, f.service_id, s.hopital_id
+        `SELECT f.id, f.service_id, f.statut, s.hopital_id
         FROM flux f
         JOIN services s ON s.id = f.service_id
         WHERE f.id = ?`, [req.params.id]);
     if (!flux) {
         return res.status(404).json({ erreur: 'Passage introuvable.' });
+    }
+
+    if (flux.statut === 'termine') {
+        return res.status(422).json({ erreurs: { statut: 'Ce passage est déjà terminé.' } });
     }
 
     const { priorite, salleId, ressourceId } = req.body ?? {};
