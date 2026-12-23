@@ -15,6 +15,9 @@
 - **Note du passage.** Sous le triage, la section *Notes* affiche la note du passage en cours ; la ressource assignée (infirmier ou docteur) peut l'écrire, la modifier ou l'effacer, les autres reçoivent un refus (403).
 - **Fin de la visite.** Le bouton *Terminer la visite* (docteur, avec confirmation) termine le billet et son passage ; un message indique s'il est archivé dans le dossier, s'il attend l'accord du patient (72 h) ou s'il sera effacé dans 72 h.
 - **Filtres de la file.** Au-dessus de la file, deux listes déroulantes (*Service*, *Étape*) limitent les billets affichés ; « Tous » / « Toutes » retire le filtre.
+- **Mon dossier.** Le patient lie son dossier médical à Triadex avec un numéro de dossier (liaison simulée, refusée si le numéro est déjà pris), puis remplit ses allergies, médicaments et antécédents et voit ses visites archivées.
+- **Dossier patient.** Depuis la file, l'infirmier et le docteur ouvrent le dossier d'un patient (lecture seule) ; s'il n'a pas consenti, le message de refus de l'API s'affiche.
+- **Un seul billet ouvert.** Un patient ne peut pas prendre un nouveau billet, ni en récupérer un annulé, s'il a déjà un billet ouvert (422, message sous le formulaire).
 - **Annuler ou récupérer son billet.** Sur la page *Gérer mes billets*, juste après avoir pris un billet, le patient peut l'annuler (avec confirmation) ; il a ensuite 24 h pour le récupérer avec le bouton *Récupérer mon billet*. Limite : le billet n'est connu de l'écran que tant que la page reste ouverte.
 - **Tests médicaux du passage.** Sous le triage, la section *Tests* liste les tests du passage en cours. La ressource assignée au passage peut en ajouter, changer leur statut (`a_faire`, `en_cours`, `fini`), saisir le résultat et les retirer (avec confirmation) ; les autres membres du personnel les voient sans pouvoir les modifier (403).
 - **Triage par la secrétaire.** Elle fixe la priorité (1 à 5), la salle (du même hôpital) et la ressource (du même service). Les règles sont validées côté serveur.
@@ -54,6 +57,8 @@ Toutes les routes sont préfixées par `/api`. Les routes protégées attendent 
 | `PATCH` | `/api/billets/:id/fin` | docteur | Terminer un billet (et son passage en cours) : archivé au dossier si le patient a consenti ; sinon supprimé 72 h plus tard, sauf s'il accepte entre-temps |
 | `DELETE` | `/api/billets/:id` | patient (son billet) | Annuler son billet ouvert : il part à la corbeille, effacé après 24 h (204) |
 | `PATCH` | `/api/billets/:id/recuperer` | patient (son billet) | Récupérer un billet annulé dans les 24 h ; il revient dans la file avec son numéro |
+| `GET` | `/api/patients/:id/dossier` | patient (son dossier), infirmier, docteur | Dossier médical (numéro, allergies, médicaments, antécédents) et billets archivés ; le personnel n'y a accès que si le patient a consenti (403 sinon) |
+| `PUT` | `/api/patients/:id/dossier` | patient (son dossier) | Lier son dossier avec un numéro (simulé ; 422 s'il est vide, trop long ou déjà lié à un autre patient) et remplir allergies, médicaments et antécédents ; donne le consentement et relie au dossier ses billets terminés encore en attente |
 
 *Personnel = secrétaire, infirmier ou docteur.*
 
@@ -69,7 +74,7 @@ api/
     db.js             pool de connexions MySQL
     middleware/       authentifier (JWT), exigerRole (rôles)
     regles/           numérotation des billets, transitions d'étape, ressource du passage
-    routes/           auth, services, billets, flux, salles, ressources
+    routes/           auth, services, billets, flux, salles, ressources, patients
 client/
   src/
     api.js            module unique pour les appels à l'API
@@ -133,6 +138,9 @@ Notes du docteur, fin et archivage d'un billet, dossier médical avec consenteme
 - **Visit note.** Below the triage form, the *Notes* section shows the current visit's note; the assigned nurse or doctor can write, edit or clear it, others are refused (403).
 - **End of visit.** The *Terminer la visite* button (doctor, with confirmation) closes the ticket and its visit; a message says whether it was filed in the record, is waiting for the patient's consent (72 h) or will be erased in 72 h.
 - **Queue filters.** Above the queue, two dropdowns (*Service*, *Étape*) narrow the tickets shown; « Tous » / « Toutes » clears the filter.
+- **My record.** The patient links their medical record to Triadex with a record number (simulated link, refused if the number is already taken), then fills in their allergies, medications and history and sees their archived visits.
+- **Patient record.** From the queue, nurses and doctors open a patient's record (read only); if the patient has not consented, the API's refusal message is shown.
+- **One open ticket.** A patient cannot take a new ticket, or recover a cancelled one, while another ticket is open (422, message under the form).
 - **Cancel or recover a ticket.** On the *Gérer mes billets* page, right after taking a ticket, the patient can cancel it (with confirmation), then has 24 h to recover it with *Récupérer mon billet*. Limit: the screen only knows the ticket while the page stays open.
 - **Medical tests of a visit.** Below the triage form, the *Tests* section lists the current visit's tests. The staff member assigned to the visit can add them, change their status (`a_faire`, `en_cours`, `fini`), enter the result and remove them (with confirmation); other staff can see them but not change them (403).
 - **Triage by the secretary.** The secretary sets the priority (1 to 5), the room (same hospital) and the staff member (same department). Rules are validated server-side.
@@ -172,6 +180,8 @@ All routes are prefixed with `/api`. Protected routes expect the `Authorization:
 | `PATCH` | `/api/billets/:id/fin` | doctor | Close a ticket (and its current visit): filed in the patient's record if they consented; otherwise deleted 72 hours later unless they agree in the meantime |
 | `DELETE` | `/api/billets/:id` | patient (own ticket) | Cancel their open ticket: it goes to the trash and is erased after 24 hours (204) |
 | `PATCH` | `/api/billets/:id/recuperer` | patient (own ticket) | Restore a cancelled ticket within 24 hours; it returns to the queue with its number |
+| `GET` | `/api/patients/:id/dossier` | patient (own record), nurse, doctor | Medical record (number, allergies, medications, history) and archived tickets; staff can see it only if the patient consented (403 otherwise) |
+| `PUT` | `/api/patients/:id/dossier` | patient (own record) | Link their record with a number (simulated; 422 if empty, too long or already linked to another patient) and fill in allergies, medications and history; gives consent and attaches their finished tickets still pending to the record |
 
 *Staff = secretary, nurse or doctor.*
 
