@@ -301,7 +301,7 @@ async function envoyer() {
     <section v-if="choisi">
         <h2>Notes</h2>
         <label for="notes">Note du passage</label>
-        <textarea id="notes" v-model="notes" placeholder="Une notes sur le/la patient(e)..."></textarea>
+        <textarea id="notes" v-model="notes" placeholder="Note sur le ou la patient(e)…"></textarea>
         <p v-if="erreurs.notes">{{ erreurs.notes }}</p>
         <button type="button" @click="enregistrerNotes">Enregistrer la note</button>
     </section>

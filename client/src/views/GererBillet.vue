@@ -68,7 +68,7 @@ async function recuperer() {
         <p v-if="erreurs.serviceId">{{ erreurs.serviceId }}</p>
 
         <label for="symptomes">Symptômes</label>
-        <textarea id="symptomes" v-model="symptomes" placeholder="Veuillez préciser vos symptômes..."></textarea>
+        <textarea id="symptomes" v-model="symptomes" placeholder="Veuillez préciser vos symptômes…"></textarea>
         <p v-if="erreurs.symptomes">{{ erreurs.symptomes }}</p>
         <p v-if="erreurs.billet">{{ erreurs.billet }}</p>
 
