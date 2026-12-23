@@ -119,3 +119,33 @@ thead {
     color: #2e7d32;
     font-weight: bold;
 }
+
+.banniere {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    background: var(--principale);
+    color: white;
+    border: none;
+}
+
+.banniere h1 {
+    font-size: 2.5rem;
+    margin: 0 0 0.5rem;
+}
+
+.bouton {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    background: white;
+    color: var(--principale);
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.etapes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
