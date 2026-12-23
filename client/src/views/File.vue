@@ -232,6 +232,7 @@ async function envoyer() {
             <th>Étape</th>
             <th>Priorité</th>
             <th></th>
+            <th></th>
         </tr>
         <tr v-for="b in billets" :key="b.id">
             <td>{{ b.numero }}</td>
@@ -240,6 +241,7 @@ async function envoyer() {
             <td>{{ nomsEtapes[b.etape] }}</td>
             <td>{{ b.priorite }}</td>
             <td><button @click="choisir(b)">Trier</button></td>
+            <td><RouterLink :to="`/dossier-patient/${b.patient_id}`">Voir le dossier</RouterLink></td>
         </tr>
     </table>
 
