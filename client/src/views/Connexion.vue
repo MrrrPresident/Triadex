@@ -22,6 +22,7 @@ async function inscrire() {
         localStorage.setItem('jeton', reponse.jeton);
         localStorage.setItem('utilisateur', JSON.stringify(reponse.utilisateur));
         utilisateur.value = reponse.utilisateur;
+        router.push('/');
     } catch (e) {
         if (e.statut === 422) {
             erreurs.value = e.donnees.erreurs;
