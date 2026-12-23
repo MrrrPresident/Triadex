@@ -104,7 +104,7 @@ router.post('/:id/tests', authentifier, exigerRole('secretaire', 'infirmier', 'd
 
     const { typeTest } = req.body ?? {};
     if (typeof typeTest !== 'string' || typeTest.trim() === '' || typeTest.length > 60) {
-        return res.status(422).json({ erreurs: { typeTest: 'Le type de test est obligatoire (60 caractères au maximum).' } });
+        return res.status(422).json({ erreurs: { typeTest: 'Le type de test est obligatoire (maximum 60 caractères).' } });
     }
 
     const [resultat] = await pool.query(
@@ -136,7 +136,7 @@ router.put('/:id/tests/:testId', authentifier, exigerRole('secretaire', 'infirmi
         erreurs.statut = 'Le statut doit être À faire, En cours ou Fini.';
     }
     if (resultat !== null && (typeof resultat !== 'string' || resultat.length > 255)) {
-        erreurs.resultat = 'Le résultat doit être un texte de 255 caractères au maximum.';
+        erreurs.resultat = 'Le résultat doit être un texte (maximum 255 caractères).';
     }
     if (Object.keys(erreurs).length > 0) {
         return res.status(422).json({ erreurs });
@@ -180,7 +180,7 @@ router.put('/:id/notes', authentifier, exigerRole('infirmier', 'docteur'), async
 
     const { notes } = req.body ?? {};
     if (typeof notes !== `string`) {
-        return res.status(422).json({ erreurs: { notes: `Les notes doivent être un texte` } });
+        return res.status(422).json({ erreurs: { notes: `Les notes doivent être un texte.` } });
     }
 
     await pool.query(

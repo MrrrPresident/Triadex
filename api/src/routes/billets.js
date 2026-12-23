@@ -14,7 +14,7 @@ router.post('/', authentifier, async (req, res) => {
     const { serviceId, symptomes } = req.body;
     const erreurs = {};
     if (typeof symptomes !== 'string' || symptomes.trim() === '') {
-        erreurs.symptomes = 'Le champ symptomes est obligatoire.';
+        erreurs.symptomes = 'Le champ symptômes est obligatoire.';
     }
     const [[service]] = await pool.query(
         'SELECT id, code FROM services WHERE id = ?',
@@ -28,7 +28,7 @@ router.post('/', authentifier, async (req, res) => {
         `SELECT id FROM billets WHERE patient_id = ? AND statut = 'ouvert'`,
         [req.utilisateur.id]);
     if (dejaOuvert) {
-        erreurs.billet = 'Vous avez déjà un billet ouvert.';
+        erreurs.billet = 'Vous avez déjà un billet en cours.';
     }
 
     if (Object.keys(erreurs).length > 0) {
@@ -115,7 +115,7 @@ router.post('/:id/flux', authentifier, exigerRole('secretaire', 'infirmier', 'do
     }
 
     if (actuel.statut !== 'termine') {
-        erreurs.statut = 'Le passage en cours doit être terminé.'
+        erreurs.statut = 'Le passage en cours doit être terminé.';
     }
 
     if (Object.keys(erreurs).length > 0) {
@@ -185,7 +185,7 @@ router.delete('/:id', authentifier, exigerRole('patient'), async (req, res) => {
         [req.params.id]);
 
     if (!billet) {
-        return res.status(404).json({ erreur: 'Le billet est introuvable.' });
+        return res.status(404).json({ erreur: 'Billet introuvable.' });
     }
     if (billet.patient_id !== req.utilisateur.id) {
         return res.status(403).json({ erreur: `Ce billet n'est pas le vôtre.` });
@@ -209,7 +209,7 @@ router.patch('/:id/recuperer', authentifier, exigerRole('patient'), async (req, 
         [req.params.id]);
 
     if (!billet) {
-        return res.status(404).json({ erreur: 'Le billet est introuvable.' });
+        return res.status(404).json({ erreur: 'Billet introuvable.' });
     }
     if (billet.patient_id !== req.utilisateur.id) {
         return res.status(403).json({ erreur: `Ce billet n'est pas le vôtre.` });

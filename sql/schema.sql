@@ -70,7 +70,7 @@ CREATE TABLE billets (
   FOREIGN KEY (dossier_id) REFERENCES dossiers (id) ON DELETE SET NULL
 );
 
--- Le flux : chaque passage du billet dans un service, avec son propre numéro (36A → 40B → 53C)
+-- Le flux : chaque passage du billet dans un service, avec son propre numéro
 CREATE TABLE flux (
   id           INT AUTO_INCREMENT PRIMARY KEY,
   billet_id    INT         NOT NULL,
