@@ -232,4 +232,23 @@ router.patch('/:id/recuperer', authentifier, exigerRole('patient'), async (req, 
     res.json({ id: billet.id, statut: 'ouvert' });
 });
 
+router.get('/mien', authentifier, exigerRole('patient'), async (req, res) => {
+    await viderCorbeille();
+
+    const [[billet]] = await pool.query(
+        `SELECT b.id, b.statut, f.numero
+        FROM billets b
+        JOIN flux f ON f.billet_id = b.id
+        WHERE b.patient_id = ? AND b.statut IN ('ouvert', 'annule')
+        ORDER BY b.cree_le DESC, f.ordre DESC
+        LIMIT 1`,
+        [req.utilisateur.id]);
+
+    if (!billet) {
+        return res.status(404).json({ erreur: 'Aucun billet en cours.' });
+    }
+
+    res.json(billet);
+});
+
 export default router;

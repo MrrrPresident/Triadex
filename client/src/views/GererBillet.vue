@@ -13,6 +13,16 @@ const annule = ref(false);
 
 onMounted(async () => {
     services.value = await api('GET', '/services');
+    try {
+        const billet = await api('GET', '/billets/mien');
+        numero.value = billet.numero;
+        billetId.value = billet.id;
+        annule.value = billet.statut === 'annule';
+    } catch (e) {
+        if (e.statut !== 404) {
+            erreur.value = e.message;
+        }
+    }
 });
 
 async function envoyer() {
