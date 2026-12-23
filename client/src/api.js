@@ -17,13 +17,13 @@ export async function api(methode, route, corps) {
     });
 
     const donnees = reponse.status === 204 ? null : await reponse.json();
-    
+
     if (!reponse.ok) {
-        const erreur = new Error(donnees.erreur ?? 'Erreur');
+        const erreur = new Error(donnees.erreur ?? Object.values(donnees.erreurs ?? {})[0] ?? 'Erreur');
         erreur.statut = reponse.status;
         erreur.donnees = donnees;
         throw erreur;
     }
-    
+
     return donnees;
 }
