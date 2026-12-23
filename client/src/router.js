@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 import accueil from './views/Accueil.vue'
 import introuvable from './views/Introuvable.vue'
 import connexion from './views/Connexion.vue';
-import prendreBillet from './views/GererBillet.vue';
+import gererBillet from './views/GererBillet.vue';
 import file from './views/File.vue';
 import monDossier from './views/MonDossier.vue';
 import dossierPatient from './views/DossierPatient.vue';
@@ -12,7 +12,7 @@ export default createRouter({
   routes: [
     { path: '/', component: accueil },
     { path: '/connexion', component: connexion },
-    { path: '/prendre-billet', component: prendreBillet },
+    { path: '/gerer-billet', component: gererBillet },
     { path: '/file', component: file },
     { path: '/mon-dossier', component: monDossier },
     { path: '/dossier-patient/:id', component: dossierPatient },
