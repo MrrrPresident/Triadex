@@ -149,3 +149,39 @@ thead {
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 1rem;
 }
+
+.priorite {
+    display: inline-block;
+    min-width: 1.75rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    text-align: center;
+    font-weight: bold;
+    color: white;
+}
+
+.p1 {
+    background: #b71c1c;
+}
+
+.p2 {
+    background: #e65100;
+}
+
+.p3 {
+    background: #f9a825;
+    color: #1f2933;
+}
+
+.p4 {
+    background: #2e7d32;
+}
+
+.p5 {
+    background: #1565c0;
+}
+
+.non-trie {
+    background: #9aa5b1;
+    font-weight: normal;
+}

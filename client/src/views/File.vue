@@ -24,6 +24,13 @@ const nomsEtapes = {
     en_cours: 'En cours',
     termine: 'Terminé',
 };
+const nomsPriorites = {
+    1: 'Réanimation',
+    2: 'Très urgent',
+    3: 'Urgent',
+    4: 'Moins urgent',
+    5: 'Non urgent'
+};
 const messagesFin = {
     archive: 'Billet terminé et archivé dans le dossier.',
     en_attente: `Billet terminé. Le patient a 72 h pour accepter l'archivage.`,
@@ -239,12 +246,16 @@ async function envoyer() {
         </thead>
         <tbody>
             <tr v-for="b in billets" :key="b.id">
-                <td>{{ b.numero }}</td> 
+                <td>{{ b.numero }}</td>
                 <td>{{ b.cree_le }}</td>
                 <td>{{ b.patient }}</td>
                 <td>{{ b.service }}</td>
                 <td>{{ nomsEtapes[b.etape] }}</td>
-                <td>{{ b.priorite }}</td>
+                <td>
+                    <span v-if="b.priorite" :class="['priorite', `p${b.priorite}`]"
+                        :title="nomsPriorites[b.priorite]">{{ b.priorite }}</span>
+                    <span v-else class="priorite non-trie">Non trié</span>
+                </td>
                 <td><button @click="choisir(b)">Trier</button></td>
                 <td>
                     <RouterLink :to="`/dossier-patient/${b.patient_id}`">Voir le dossier</RouterLink>
