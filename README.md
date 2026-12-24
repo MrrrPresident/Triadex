@@ -66,7 +66,7 @@ Toutes les routes sont préfixées par `/api`. Les routes protégées attendent 
 | `PUT` | `/api/flux/:id/notes` | ressource du passage (infirmier ou docteur) | Écrire ou effacer la note du passage |
 | `PATCH` | `/api/billets/:id/fin` | docteur | Terminer un billet (et son passage en cours) : archivé au dossier si le patient a consenti ; sinon supprimé 72 h plus tard, sauf s'il accepte entre-temps |
 | `DELETE` | `/api/billets/:id` | patient (son billet) | Annuler son billet ouvert : il part à la corbeille, effacé après 24 h (204) ; refusé si un passage a commencé (422) |
-| `PATCH` | `/api/billets/:id/recuperer` | patient (son billet) | Récupérer un billet annulé dans les 24 h ; il revient dans la file avec son numéro |
+| `PATCH` | `/api/billets/:id/recuperer` | patient (son billet) | Récupérer un billet annulé dans les 24 h ; il revient dans la file avec son numéro ; refusé si un autre billet a été pris depuis (422) |
 | `GET` | `/api/billets/mien` | patient | Son billet ouvert ou annulé (moins de 24 h) avec le numéro, l'étape, la salle et la personne assignée du passage actuel ; 404 s'il n'en a pas |
 | `GET` | `/api/patients/:id/dossier` | patient (son dossier), infirmier, docteur | Dossier médical (numéro, allergies, médicaments, antécédents) et billets archivés ; le personnel n'y a accès que si le patient a consenti (403 sinon) |
 | `PUT` | `/api/patients/:id/dossier` | patient (son dossier) | Lier son dossier avec un numéro (simulé ; 422 s'il est vide, trop long ou déjà lié à un autre patient) et remplir allergies, médicaments et antécédents ; donne le consentement et relie au dossier ses billets terminés encore en attente |
@@ -192,7 +192,7 @@ All routes are prefixed with `/api`. Protected routes expect the `Authorization:
 | `PUT` | `/api/flux/:id/notes` | visit's assigned staff (nurse or doctor) | Write or clear the visit's note |
 | `PATCH` | `/api/billets/:id/fin` | doctor | Close a ticket (and its current visit): filed in the patient's record if they consented; otherwise deleted 72 hours later unless they agree in the meantime |
 | `DELETE` | `/api/billets/:id` | patient (own ticket) | Cancel their open ticket: it goes to the trash and is erased after 24 hours (204); refused once a visit has started (422) |
-| `PATCH` | `/api/billets/:id/recuperer` | patient (own ticket) | Restore a cancelled ticket within 24 hours; it returns to the queue with its number |
+| `PATCH` | `/api/billets/:id/recuperer` | patient (own ticket) | Restore a cancelled ticket within 24 hours; it returns to the queue with its number; refused if another ticket was taken since (422) |
 | `GET` | `/api/billets/mien` | patient | Their open or cancelled (under 24 hours) ticket with the current visit's number, step, room and assigned staff member; 404 if none |
 | `GET` | `/api/patients/:id/dossier` | patient (own record), nurse, doctor | Medical record (number, allergies, medications, history) and archived tickets; staff can see it only if the patient consented (403 otherwise) |
 | `PUT` | `/api/patients/:id/dossier` | patient (own record) | Link their record with a number (simulated; 422 if empty, too long or already linked to another patient) and fill in allergies, medications and history; gives consent and attaches their finished tickets still pending to the record |
