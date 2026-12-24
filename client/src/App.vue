@@ -2,6 +2,8 @@
 import { useRouter } from 'vue-router';
 import { utilisateur, deconnecter } from './session.js';
 
+
+const nomsRoles = { patient: 'Patient', secretaire: 'Secrétaire', infirmier: 'Infirmier', docteur: 'Docteur' };
 const router = useRouter();
 
 function quitter() {
@@ -21,7 +23,7 @@ function quitter() {
 
     <RouterLink v-if="!utilisateur" to="/connexion">Connexion</RouterLink>
     <template v-else>
-      <span>{{ utilisateur.nom }}</span>
+      <span>{{ utilisateur.nom }} ({{ nomsRoles[utilisateur.role] }})</span>
       <button type="button" @click="quitter">Déconnexion</button>
     </template>
   </nav>
