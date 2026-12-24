@@ -252,7 +252,7 @@ router.get('/mien', authentifier, exigerRole('patient'), async (req, res) => {
 
     const [[billet]] = await pool.query(
         `SELECT b.id, b.statut, f.numero, f.statut AS etape,
-        CONCAT('Pavillon ', s.pavillon, ', salle ', s.numero) AS salle,
+        CONCAT('Pavillon ', s.pavillon, ', salle ', s.numero, ', étage ', s.etage) AS salle,
         ur.nom AS ressource
         FROM billets b
         JOIN flux f ON f.billet_id = b.id
