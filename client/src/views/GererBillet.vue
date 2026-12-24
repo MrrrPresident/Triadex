@@ -10,29 +10,38 @@ const erreurs = ref({});
 const erreur = ref('');
 const billetId = ref(null);
 const annule = ref(false);
+const etape = ref('');
+const salle = ref('');
+const ressource = ref('');
+const nomsEtapes = { en_attente: 'En attente', en_cours: 'En cours', termine: 'Terminé' };
 
-onMounted(async () => {
-    services.value = await api('GET', '/services');
+async function charger() {
     try {
         const billet = await api('GET', '/billets/mien');
         numero.value = billet.numero;
         billetId.value = billet.id;
         annule.value = billet.statut === 'annule';
+        etape.value = billet.etape;
+        salle.value = billet.salle;
+        ressource.value = billet.ressource;
     } catch (e) {
         if (e.statut !== 404) {
             erreur.value = e.message;
         }
     }
+}
+
+onMounted(async () => {
+    services.value = await api('GET', '/services');
+    await charger();
 });
 
 async function envoyer() {
     erreurs.value = {};
     erreur.value = '';
     try {
-        const reponse = await api('POST', '/billets', { symptomes: symptomes.value, serviceId: serviceId.value });
-        numero.value = reponse.numero;
-        billetId.value = reponse.id;
-        annule.value = false;
+        await api('POST', '/billets', { symptomes: symptomes.value, serviceId: serviceId.value });
+        await charger();
     } catch (e) {
         if (e.statut === 422) {
             erreurs.value = e.donnees.erreurs;
@@ -58,7 +67,7 @@ async function recuperer() {
     erreur.value = '';
     try {
         await api('PATCH', `/billets/${billetId.value}/recuperer`);
-        annule.value = false;
+        await charger();
     } catch (e) {
         if (e.statut === 422) {
             erreurs.value = e.donnees.erreurs;
@@ -89,6 +98,9 @@ async function recuperer() {
     <section v-if="numero">
         <template v-if="!annule">
             <p>Votre numéro : <strong>{{ numero }}</strong></p>
+            <p>Étape : <strong>{{ nomsEtapes[etape] }}</strong></p>
+            <p>Salle : <strong>{{ salle ?? 'À venir' }}</strong></p>
+            <p>Responsable : <strong>{{ ressource ?? 'À venir' }}</strong></p>
             <button type="button" @click="annuler">Annuler mon billet</button>
         </template>
         <template v-else>

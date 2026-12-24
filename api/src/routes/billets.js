@@ -105,7 +105,7 @@ router.post('/:id/flux', authentifier, exigerRole('secretaire', 'infirmier', 'do
     if (!actuel) {
         return res.status(404).json({ erreur: 'Billet introuvable.' });
     }
-    
+
     if (req.utilisateur.role !== 'secretaire' && actuel.utilisateur_id !== req.utilisateur.id) {
         return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage.` });
     }
@@ -201,6 +201,14 @@ router.delete('/:id', authentifier, exigerRole('patient'), async (req, res) => {
         return res.status(422).json({ erreurs: { statut: `Ce billet est déjà terminé ou annulé.` } });
     }
 
+    const [[commence]] = await pool.query(
+        `SELECT id FROM flux WHERE billet_id = ? AND statut <> 'en_attente' LIMIT 1`,
+        [billet.id]);
+
+    if (commence) {
+        return res.status(422).json({ erreurs: { statut: `Vos soins ont commencé : ce billet ne peut plus être annulé.` } });
+    }
+
     await pool.query(
         `UPDATE billets SET statut = 'annule', annule_le = NOW() WHERE id = ?`,
         [billet.id]);
@@ -243,9 +251,14 @@ router.get('/mien', authentifier, exigerRole('patient'), async (req, res) => {
     await viderCorbeille();
 
     const [[billet]] = await pool.query(
-        `SELECT b.id, b.statut, f.numero
+        `SELECT b.id, b.statut, f.numero, f.statut AS etape,
+        CONCAT('Pavillon ', s.pavillon, ', salle ', s.numero) AS salle,
+        ur.nom AS ressource
         FROM billets b
         JOIN flux f ON f.billet_id = b.id
+        LEFT JOIN salles s ON s.id = f.salle_id
+        LEFT JOIN ressources r ON r.id = f.ressource_id
+        LEFT JOIN utilisateurs ur ON ur.id = r.utilisateur_id
         WHERE b.patient_id = ? AND b.statut IN ('ouvert', 'annule')
         ORDER BY b.cree_le DESC, f.ordre DESC
         LIMIT 1`,
