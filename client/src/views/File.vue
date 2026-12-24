@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { api } from '../api.js';
 import { utilisateur } from '../session.js';
 
@@ -62,6 +62,9 @@ onMounted(async () => {
         erreur.value = e.message;
     }
 });
+
+const minuterie = setInterval(() => charger().catch(() => { }), 5000);
+onUnmounted(() => clearInterval(minuterie));
 
 async function choisir(billet) {
     erreurs.value = {};
@@ -261,7 +264,8 @@ async function envoyer() {
                 <td>{{ b.ressource ?? '—' }}</td>
                 <td><button @click="choisir(b)">Trier</button></td>
                 <td>
-                    <RouterLink :to="`/dossier-patient/${b.patient_id}`">Voir le dossier</RouterLink>
+                    <RouterLink v-if="utilisateur.role !== 'secretaire'" :to="`/dossier-patient/${b.patient_id}`">Voir
+                        le dossier</RouterLink>
                 </td>
             </tr>
         </tbody>
@@ -269,6 +273,7 @@ async function envoyer() {
 
     <form v-if="choisi" @submit.prevent="trier">
         <h2>Triage de {{ choisi.numero }}</h2>
+        <p>Symptômes : <strong>{{ choisi.symptomes }}</strong></p>
 
         <template v-if="utilisateur.role === 'secretaire'">
             <label for="priorite">Priorité</label>

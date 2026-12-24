@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { api } from '../api.js';
 
 const services = ref([]);
@@ -25,7 +25,9 @@ async function charger() {
         salle.value = billet.salle;
         ressource.value = billet.ressource;
     } catch (e) {
-        if (e.statut !== 404) {
+        if (e.statut === 404) {
+            numero.value = '';
+        } else {
             erreur.value = e.message;
         }
     }
@@ -35,6 +37,9 @@ onMounted(async () => {
     services.value = await api('GET', '/services');
     await charger();
 });
+
+const minuterie = setInterval(charger, 5000);
+onUnmounted(() => clearInterval(minuterie));
 
 async function envoyer() {
     erreurs.value = {};
