@@ -233,11 +233,11 @@ router.patch('/:id/recuperer', authentifier, exigerRole('patient'), async (req, 
         return res.status(422).json({ erreurs: { statut: `Ce billet est encore disponible.` } });
     }
 
-    const [[dejaOuvert]] = await pool.query(
-        `SELECT id FROM billets WHERE patient_id = ? AND statut = 'ouvert'`,
-        [req.utilisateur.id]);
-    if (dejaOuvert) {
-        return res.status(422).json({ erreurs: { billet: 'Vous avez déjà un billet en cours.' } });
+    const [[plusRecent]] = await pool.query(
+        `SELECT id FROM billets WHERE patient_id = ? AND id > ?`,
+        [req.utilisateur.id, billet.id]);
+    if (plusRecent) {
+        return res.status(422).json({ erreurs: { billet: 'Vous avez pris un autre billet depuis.' } });
     }
 
     await pool.query(
@@ -259,12 +259,12 @@ router.get('/mien', authentifier, exigerRole('patient'), async (req, res) => {
         LEFT JOIN salles s ON s.id = f.salle_id
         LEFT JOIN ressources r ON r.id = f.ressource_id
         LEFT JOIN utilisateurs ur ON ur.id = r.utilisateur_id
-        WHERE b.patient_id = ? AND b.statut IN ('ouvert', 'annule')
+        WHERE b.patient_id = ?
         ORDER BY b.cree_le DESC, f.ordre DESC
         LIMIT 1`,
         [req.utilisateur.id]);
 
-    if (!billet) {
+    if (!billet || billet.statut === 'termine') {
         return res.status(404).json({ erreur: 'Aucun billet en cours.' });
     }
 
