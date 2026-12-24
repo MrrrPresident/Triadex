@@ -14,6 +14,7 @@ body {
 
 nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 1rem;
     align-items: center;
     padding: 0.75rem 1.5rem;
@@ -38,7 +39,7 @@ nav span {
 /* pousse le nom et Déconnexion à droite */
 
 main {
-    max-width: 960px;
+    max-width: 1200px;
     margin: 2rem auto;
     padding: 0 1rem;
 }
@@ -154,6 +155,7 @@ thead {
     display: inline-block;
     min-width: 1.75rem;
     padding: 0.2rem 0.5rem;
+    white-space: nowrap;
     border-radius: 999px;
     text-align: center;
     font-weight: bold;
@@ -184,4 +186,11 @@ thead {
 .non-trie {
     background: #9aa5b1;
     font-weight: normal;
+}
+
+@media (max-width: 900px) {
+    table {
+        display: block;
+        overflow-x: auto;
+    }
 }
