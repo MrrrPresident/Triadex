@@ -79,12 +79,14 @@ router.get('/', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), 
     const [billets] = await pool.query(
         `SELECT b.id, b.patient_id, b.symptomes, b.cree_le, u.nom AS patient,
             f.id AS flux_id, f.numero, s.nom AS service, f.service_id, f.statut AS etape,
-            f.priorite, f.salle_id, f.ressource_id, f.notes
+            f.priorite, f.salle_id, f.ressource_id, ur.nom AS ressource, f.notes
         FROM billets b
         JOIN utilisateurs u ON u.id = b.patient_id
         JOIN flux f ON f.billet_id = b.id
         AND f.ordre = (SELECT MAX(f2.ordre) FROM flux f2 WHERE f2.billet_id = b.id)
         JOIN services s ON s.id = f.service_id
+        LEFT JOIN ressources r ON r.id = f.ressource_id
+        LEFT JOIN utilisateurs ur ON ur.id = r.utilisateur_id
         WHERE b.statut = 'ouvert' ${filtres}
         ORDER BY b.cree_le`, valeurs);
     res.json(billets);

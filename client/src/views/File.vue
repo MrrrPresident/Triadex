@@ -241,6 +241,7 @@ async function envoyer() {
                 <th>Service</th>
                 <th>Étape</th>
                 <th>Priorité</th>
+                <th>Assigné à</th>
                 <th></th>
                 <th></th>
             </tr>
@@ -257,6 +258,7 @@ async function envoyer() {
                         :title="nomsPriorites[b.priorite]">{{ b.priorite }}</span>
                     <span v-else class="priorite non-trie">Non trié</span>
                 </td>
+                <td>{{ b.ressource ?? '—' }}</td>
                 <td><button @click="choisir(b)">Trier</button></td>
                 <td>
                     <RouterLink :to="`/dossier-patient/${b.patient_id}`">Voir le dossier</RouterLink>
