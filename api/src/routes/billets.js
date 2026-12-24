@@ -94,15 +94,20 @@ router.get('/', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), 
 
 router.post('/:id/flux', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
     const [[actuel]] = await pool.query(
-        `SELECT f.statut, f.ordre
+        `SELECT f.statut, f.ordre, r.utilisateur_id
         FROM flux f
         JOIN billets b ON b.id = f.billet_id
+        LEFT JOIN ressources r ON r.id = f.ressource_id
         WHERE f.billet_id = ? AND b.statut = 'ouvert'
         ORDER BY f.ordre DESC
         LIMIT 1`, [req.params.id]);
 
     if (!actuel) {
         return res.status(404).json({ erreur: 'Billet introuvable.' });
+    }
+    
+    if (req.utilisateur.role !== 'secretaire' && actuel.utilisateur_id !== req.utilisateur.id) {
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage.` });
     }
 
     const { serviceId } = req.body ?? {};

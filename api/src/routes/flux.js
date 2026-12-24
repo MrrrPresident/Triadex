@@ -59,12 +59,13 @@ router.put('/:id', authentifier, exigerRole('secretaire'), async (req, res) => {
 });
 
 router.patch('/:id/statut', authentifier, exigerRole('secretaire', 'infirmier', 'docteur'), async (req, res) => {
-    const [[flux]] = await pool.query(
-        `SELECT id, statut
-        FROM flux
-        WHERE id = ?`, [req.params.id]);
+    const flux = await estAssigne(req.params.id);
     if (!flux) {
         return res.status(404).json({ erreur: 'Passage introuvable.' });
+    }
+
+    if (req.utilisateur.role !== 'secretaire' && flux.utilisateur_id !== req.utilisateur.id) {
+        return res.status(403).json({ erreur: `Vous n'êtes pas la ressource assignée à ce passage.` });
     }
 
     const { statut } = req.body ?? {};
