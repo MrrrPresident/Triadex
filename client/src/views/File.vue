@@ -315,14 +315,13 @@ async function envoyer() {
                     {{ s.nom }}
                 </option>
             </select>
-            <button type="button" @click="envoyer()">Envoyer</button>
-
             <p v-if="erreurs.serviceId" class="erreur">{{ erreurs.serviceId }}</p>
+            <button type="button" @click="envoyer()">Envoyer</button>
         </div>
     </form>
 
-    <p v-if="erreur" class="erreur">{{ erreur }}</p>
-    <p v-if="message" class="message">{{ message }}</p>
+    <p v-if="erreur" class="avis erreur" role="alert">{{ erreur }}</p>
+    <p v-if="message" class="avis message" role="status">{{ message }}</p>
 
     <section v-if="choisi && ['infirmier', 'docteur'].includes(utilisateur.role)">
         <h2>Notes</h2>
@@ -361,9 +360,10 @@ async function envoyer() {
                 </tr>
             </tbody>
         </table>
+        <p v-if="erreurs.resultat" class="erreur">{{ erreurs.resultat }}</p>
         <label for="typeTest">Test</label>
         <input id="typeTest" v-model="typeTest">
-        <button type="button" @click="ajouterTest()">Ajouter un test</button>
         <p v-if="erreurs.typeTest" class="erreur">{{ erreurs.typeTest }}</p>
+        <button type="button" @click="ajouterTest()">Ajouter un test</button>
     </section>
 </template>

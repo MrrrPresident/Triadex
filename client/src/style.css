@@ -112,8 +112,21 @@ thead {
 }
 
 .erreur {
+    margin: 0.25rem 0 0;
     color: #c62828;
     font-weight: bold;
+}
+
+.avis {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.75rem 1.5rem;
+    background: white;
+    border: 2px solid currentColor;
+    border-radius: 8px;
 }
 
 .message {
